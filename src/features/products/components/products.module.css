@@ -1,0 +1,8 @@
+.option {
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.option[data-current] {
+  border-color: var(--mantine-primary-color-filled);
+  background: var(--mantine-primary-color-light);
+}

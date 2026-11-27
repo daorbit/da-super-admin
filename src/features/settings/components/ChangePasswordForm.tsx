@@ -1,0 +1,37 @@
+"use client";
+
+import { PasswordInput, Stack } from "@mantine/core";
+import { useRef } from "react";
+import { Card, CardBody, CardHeader } from "@/components/ui/Card";
+import { SubmitButton } from "@/components/ui/SubmitButton";
+import { changePassword } from "@/features/auth/server/account-actions";
+import { useAdminAction } from "@/hooks/useAdminAction";
+import { fieldError } from "@/lib/action-state";
+
+export function ChangePasswordForm() {
+  const form = useRef<HTMLFormElement>(null);
+  const { state, submit } = useAdminAction(changePassword, { onSuccess: () => form.current?.reset() });
+
+  return (
+    <Card>
+      <CardHeader title="Password" description="Changing it signs out every other device." />
+      <CardBody>
+        <form ref={form} action={submit}>
+          <Stack gap="md" maw={400}>
+            <PasswordInput label="Current password" name="current" autoComplete="current-password" required error={fieldError(state, "current")} />
+            <PasswordInput
+              label="New password"
+              description="At least 12 characters."
+              name="password"
+              autoComplete="new-password"
+              required
+              error={fieldError(state, "password")}
+            />
+            <PasswordInput label="Confirm new password" name="confirm" autoComplete="new-password" required error={fieldError(state, "confirm")} />
+            <SubmitButton w="fit-content">Change Password</SubmitButton>
+          </Stack>
+        </form>
+      </CardBody>
+    </Card>
+  );
+}

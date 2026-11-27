@@ -1,0 +1,50 @@
+.header {
+  background: color-mix(in srgb, var(--app-canvas) 88%, transparent);
+  backdrop-filter: blur(10px);
+}
+
+.navbar {
+  background: var(--app-surface);
+}
+
+.main {
+  background: var(--app-canvas);
+}
+
+.content {
+  max-width: 1200px;
+  margin: 0 auto;
+  width: 100%;
+}
+
+.sectionLabel {
+  font-size: 11px;
+  font-weight: 500;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+  color: var(--mantine-color-dimmed);
+  padding: 0 var(--mantine-spacing-xs);
+  margin-bottom: 4px;
+}
+
+.navLink {
+  border-radius: var(--mantine-radius-md);
+  font-weight: 500;
+}
+
+.searchTrigger {
+  width: 100%;
+  max-width: 340px;
+  justify-content: space-between;
+  color: var(--mantine-color-dimmed);
+  font-weight: 400;
+}
+
+.kbd {
+  font-size: 11px;
+}
+
+.brandMark {
+  background: light-dark(var(--mantine-color-dark-7), var(--mantine-color-gray-0));
+  color: light-dark(var(--mantine-color-white), var(--mantine-color-dark-7));
+}

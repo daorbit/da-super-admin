@@ -1,0 +1,53 @@
+{
+  "name": "da-super-admin",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "workspaces": [
+    "packages/*"
+  ],
+  "scripts": {
+    "dev": "next dev -p 5780",
+    "build": "next build",
+    "start": "next start -p 5780",
+    "lint": "eslint",
+    "typecheck": "tsc --noEmit",
+    "keys:generate": "tsx scripts/generate-keys.ts",
+    "db:seed": "tsx scripts/seed.ts",
+    "admin:create": "tsx scripts/create-admin.ts"
+  },
+  "dependencies": {
+    "@da-orbit/platform-connector": "*",
+    "@mantine/core": "^9.8.2",
+    "@mantine/hooks": "^9.8.2",
+    "@mantine/notifications": "^9.8.2",
+    "@mantine/spotlight": "^9.8.2",
+    "@otplib/plugin-base32-scure": "^13.6.0",
+    "@otplib/plugin-crypto-node": "^13.6.0",
+    "bcryptjs": "^3.0.3",
+    "clsx": "^2.1.1",
+    "jose": "^6.2.18",
+    "lucide-react": "^1.82.0",
+    "mongoose": "^9.13.1",
+    "next": "16.4.6",
+    "otplib": "^13.6.0",
+    "qrcode": "^1.5.4",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "server-only": "^0.0.1",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/node": "^22",
+    "@types/qrcode": "^1.5.6",
+    "@types/react": "^19",
+    "@types/react-dom": "^19",
+    "eslint": "^9",
+    "eslint-config-next": "16.4.6",
+    "postcss": "^8.5.34",
+    "postcss-preset-mantine": "^1.18.0",
+    "postcss-simple-vars": "^7.0.1",
+    "tsx": "^4.23.15",
+    "typescript": "^5"
+  }
+}
