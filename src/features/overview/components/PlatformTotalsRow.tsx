@@ -1,5 +1,5 @@
-import { Paper, Skeleton, SimpleGrid } from "@mantine/core";
-import { Stat } from "@/components/ui/Stat";
+import { Skeleton } from "@mantine/core";
+import { Stat, StatGroup } from "@/components/ui/Stat";
 import { OVERVIEW_DAYS, platformTotals } from "@/features/overview/server/metrics";
 import { formatCount } from "@/lib/format";
 import { formatTotals } from "@/lib/money";
@@ -13,24 +13,23 @@ export async function PlatformTotalsRow({ products, admin, range }: PlatformTota
   const partial = totals.reporting < totals.expected ? `${totals.reporting} of ${totals.expected} products reporting` : undefined;
 
   return (
-    <SimpleGrid cols={{ base: 1, xs: 2, lg: 4 }} spacing="sm">
-      <Stat label="Registered users" value={formatCount(totals.users)} detail={partial ?? "Quantalog and Pexlora accounts"} />
+    <StatGroup label="Key numbers">
+      <Stat label="Registered users" value={formatCount(totals.users)} detail={partial ?? "Accounts in scope"} />
       <Stat label={`New users, ${OVERVIEW_DAYS} days`} value={formatCount(totals.newUsers)} detail={partial} />
       <Stat label="Paying customers" value={formatCount(totals.paying)} detail="Active paid plans and passes" />
       <Stat label={`Revenue, ${OVERVIEW_DAYS} days`} value={formatTotals(totals.revenue)} detail="Captured payments, before refunds" />
-    </SimpleGrid>
+    </StatGroup>
   );
 }
 
+const LABELS = ["Registered users", "New users", "Paying customers", "Revenue"];
+
 export function PlatformTotalsSkeleton() {
   return (
-    <SimpleGrid cols={{ base: 1, xs: 2, lg: 4 }} spacing="sm">
-      {Array.from({ length: 4 }, (_, index) => (
-        <Paper key={index} p="md">
-          <Skeleton height={12} width="50%" />
-          <Skeleton height={24} width="70%" mt="sm" />
-        </Paper>
+    <StatGroup label="Key numbers">
+      {LABELS.map((label) => (
+        <Stat key={label} label={label} value={<Skeleton height={28} width="60%" />} />
       ))}
-    </SimpleGrid>
+    </StatGroup>
   );
 }

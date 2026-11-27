@@ -70,7 +70,7 @@ export function StepUpProvider({ children }: { children: ReactNode }) {
             <Text size="sm" c="dimmed">
               This action is sensitive. Enter the current code from your authenticator app. You won&apos;t be asked again for 5 minutes.
             </Text>
-            <CodeField error={codeError} autoFocus />
+            <CodeField error={codeError} autoFocus autoSubmit />
             {state.status === "error" && !codeError && <FormError message={state.message} />}
             <SubmitButton fullWidth>Confirm</SubmitButton>
           </Stack>

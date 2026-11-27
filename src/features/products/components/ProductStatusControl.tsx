@@ -1,18 +1,20 @@
 "use client";
 
-import { Badge, Group, Paper, Stack, Text } from "@mantine/core";
+import { Group, Radio, RadioCard, RadioIndicator, SimpleGrid, Text } from "@mantine/core";
+import { useState } from "react";
 import { HiddenFields } from "@/components/forms/HiddenFields";
-import { Card, CardBody, CardHeader } from "@/components/ui/Card";
+import { Card, CardBody, CardFooter, CardHeader } from "@/components/ui/Card";
 import { SubmitButton } from "@/components/ui/SubmitButton";
+import classes from "@/components/ui/ui.module.css";
 import { PRODUCT_STATUSES, STATUS_LABELS, type ProductStatus } from "@/config/products";
-import classes from "@/features/products/components/products.module.css";
+import { productsCopy } from "@/features/products/copy";
 import { useAdminAction } from "@/hooks/useAdminAction";
 import type { ActionState } from "@/lib/action-state";
 
 const DESCRIPTIONS: Record<ProductStatus, string> = {
-  active: "Running normally.",
-  maintenance: "Shows a maintenance notice. Admin and health routes stay open.",
-  disabled: "Switched off for customers.",
+  active: "Customers use the product as usual.",
+  maintenance: "Customers see a maintenance notice. Admin and health routes stay open.",
+  disabled: "Sign-in and checkout are closed for customers.",
 };
 
 type ProductStatusControlProps = {
@@ -23,43 +25,40 @@ type ProductStatusControlProps = {
 
 export function ProductStatusControl({ action, status, canToggle }: ProductStatusControlProps) {
   const { submit } = useAdminAction(action);
+  const [value, setValue] = useState<string>(status);
 
   return (
     <Card>
-      <CardHeader title="Status" description="Recorded now. Products start applying it once they read configuration (phase 4)." />
-      <CardBody>
-        <Stack gap="xs">
-          {PRODUCT_STATUSES.map((option) => {
-            const current = option === status;
-            return (
-              <Paper key={option} p="sm" className={classes.option} mod={{ current }}>
-                <form action={submit}>
-                  <HiddenFields values={{ status: option }} />
-                  <Group justify="space-between" wrap="nowrap">
+      <CardHeader title="Product status" description="Recorded now. Products start applying it once they read configuration from the console." />
+      <form action={submit}>
+        <HiddenFields values={{ status: value }} />
+        <CardBody>
+          <Radio.Group value={value} onChange={setValue} aria-label="Product status">
+            <SimpleGrid cols={{ base: 1, sm: 3 }} spacing="sm">
+              {PRODUCT_STATUSES.map((option) => (
+                <RadioCard key={option} value={option} disabled={!canToggle} className={classes.choice} p="md">
+                  <Group gap="sm" wrap="nowrap" align="flex-start">
+                    <RadioIndicator mt={2} />
                     <div>
-                      <Text size="sm" fw={500}>
+                      <Text size="sm" fw={600}>
                         {STATUS_LABELS[option]}
                       </Text>
-                      <Text size="xs" c="dimmed">
+                      <Text size="xs" c="dimmed" mt={2}>
                         {DESCRIPTIONS[option]}
                       </Text>
                     </div>
-                    {current ? (
-                      <Badge>Current</Badge>
-                    ) : (
-                      canToggle && (
-                        <SubmitButton variant="default" size="xs">
-                          Switch
-                        </SubmitButton>
-                      )
-                    )}
                   </Group>
-                </form>
-              </Paper>
-            );
-          })}
-        </Stack>
-      </CardBody>
+                </RadioCard>
+              ))}
+            </SimpleGrid>
+          </Radio.Group>
+        </CardBody>
+        {canToggle && (
+          <CardFooter note={productsCopy.statusNote}>
+            <SubmitButton disabled={value === status}>Apply Status</SubmitButton>
+          </CardFooter>
+        )}
+      </form>
     </Card>
   );
 }

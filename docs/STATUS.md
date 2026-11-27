@@ -9,7 +9,7 @@ Last updated: 2026-11-27. Read this with [IMPLEMENTATION_PLAN.md](IMPLEMENTATION
 | 0. Foundations | A secure, empty console | Done, except passkeys, the OpenAPI file and approvals |
 | 1. See everything (read only) | One place to look | Connectors and screens done. Ledger, events and snapshots still to do |
 | UI rebuild | Professional UI on Mantine | Done |
-| 2. Safe actions | Support work without product dashboards | Not started |
+| 2. Safe actions | Support work without product dashboards | Started: Quantalog user actions (see 3.3) |
 | 3. Central pricing | Change prices and limits without deploys | Not started |
 | 4. Configuration and product tools | Flags, maintenance, moving Quantalog's admin tools | Not started |
 | 5. Hardening and retirement | Approvals, alerts, remove old admin screens | Not started |
@@ -124,6 +124,19 @@ Supporting pieces:
 | Product-side audit of connector calls | Products don't yet log who called them through the connector |
 
 ### 3.3 Phase 2: safe actions
+
+Done for Quantalog (needs a Quantalog deploy, then **Check Connection** so the console sees the `user-actions` capability, and `npm run db:seed` here to show it as planned):
+
+- `real-ana-be`: `modules/admin/user-actions.service.ts` holds the logic, used by both `/api/admin` and new `/api/platform/v1` routes: `POST /users/:id/two-factor/reset`, `POST /users/:id/screen-lock/reset`, `PUT /users/:id/audience`, `PUT /users/:id/role` (user or admin only), `DELETE /users/:id`, `POST /workspaces/:id/site-slots`.
+- Console: a **Manage** menu on the user panel and profile, and **Add Site Slot** on workspaces. Every action is written to the audit log, including failures. Re-confirming with a code before sensitive actions is switched off (`STEP_UP_REQUIRED` in `src/config/site.ts`); sign-in still needs the authenticator code. Delete needs the email typed in.
+- Suspend and reactivate: `User.status` in Quantalog. Suspending revokes every session, and `signToken` refuses new sessions for a suspended account.
+- Quantalog's own admin tools are reachable at `/api/platform/v1/admin/*` (`http/middleware/platform-admin-gate.ts`). The gate maps each method and path to one console permission and refuses everything else, so impersonation and super-admin grants stay inside Quantalog. Console pages: Email, Plans, Add-on packs, Coupons, Referrals, Demo, Database, System alerts, Status page (`src/app/(console)/quantalog/*`, `src/features/quantalog/*`).
+- New permission `users:email`. Run `npm run db:seed` so the Super Admin role gets it.
+- Open as user: the console asks Quantalog for a one-time sign-in link (`POST /users/:id/impersonation`, 60 seconds, single use through the replay store). `GET /api/auth/impersonation/handoff` signs the browser in as that person and keeps the admin's own Quantalog session for Exit. Impersonation tokens now carry a `jti` with a `Session` row, so they can be revoked (this also fixes security finding 2).
+- The Quantalog users table in the console uses Quantalog's admin list: avatars, role, internal/external, workspaces, sites, events, the Internal/External and Users/Admins filters, page numbers, and the same row actions as Quantalog's admin.
+- Not yet: Pexlora actions and Reviews, product-side audit rows for these calls (Quantalog logs them to the console only), idempotency keys.
+
+Still to do:
 
 | Item | Product changes needed |
 |---|---|

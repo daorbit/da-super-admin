@@ -3,6 +3,7 @@ import { Ban, RotateCcw, X } from "lucide-react";
 import { ConfirmActionButton } from "@/components/forms/ConfirmActionButton";
 import { Badge } from "@/components/ui/Badge";
 import { Table, TBody, Td, Th, THead, Tr } from "@/components/ui/Table";
+import classes from "@/components/ui/ui.module.css";
 import { GrantRoleDialog } from "@/features/admins/components/GrantRoleDialog";
 import { changeAdminStatus, removeAdminRole } from "@/features/admins/server/actions";
 import type { AdminFormOptions } from "@/features/admins/types";
@@ -42,14 +43,12 @@ export function AdminsTable({ admins, currentAdminId, canManage, productNames, r
                     {initialsOf(admin.name)}
                   </Avatar>
                   <div>
-                    <Text size="sm" fw={500}>
-                      {admin.name}
-                      {self && (
-                        <Text span size="xs" c="dimmed" ml={6}>
-                          (you)
-                        </Text>
-                      )}
-                    </Text>
+                    <Group gap={6} wrap="nowrap">
+                      <Text size="sm" fw={600}>
+                        {admin.name}
+                      </Text>
+                      {self && <Badge>You</Badge>}
+                    </Group>
                     <Text size="xs" c="dimmed">
                       {admin.email}
                     </Text>
@@ -66,8 +65,11 @@ export function AdminsTable({ admins, currentAdminId, canManage, productNames, r
                   {admin.roles.map((role) => (
                     <MantineBadge
                       key={role.assignmentId}
-                      variant="outline"
-                      color="gray"
+                      variant="default"
+                      radius="sm"
+                      size="lg"
+                      fw={500}
+                      className={classes.roleChip}
                       rightSection={
                         editable && (
                           <ConfirmActionButton
@@ -84,7 +86,12 @@ export function AdminsTable({ admins, currentAdminId, canManage, productNames, r
                         )
                       }
                     >
-                      {role.roleName} · {scopeLabel(role.products, productNames)}
+                      <Text span size="xs" fw={600}>
+                        {role.roleName}
+                      </Text>
+                      <Text span size="xs" c="dimmed" ml={6}>
+                        {scopeLabel(role.products, productNames)}
+                      </Text>
                     </MantineBadge>
                   ))}
                 </Group>

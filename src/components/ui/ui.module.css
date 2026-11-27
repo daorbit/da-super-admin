@@ -2,13 +2,81 @@
   border-bottom: 1px solid var(--mantine-color-default-border);
 }
 
+.cardFooter {
+  border-top: 1px solid var(--mantine-color-default-border);
+  background: var(--app-subtle);
+}
+
+.selectableRow[data-selected] {
+  background: var(--mantine-primary-color-light);
+}
+
+.roleChip {
+  text-transform: none;
+  font-weight: 500;
+}
+
+.choiceLink {
+  display: block;
+  padding: var(--mantine-spacing-sm) var(--mantine-spacing-md);
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  background: var(--app-surface);
+  text-decoration: none;
+  color: inherit;
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.choiceLink:hover {
+  background: var(--app-subtle);
+}
+
+.choiceLink[data-checked] {
+  border-color: var(--mantine-primary-color-filled);
+  background: var(--mantine-primary-color-light);
+}
+
+.choice {
+  border-radius: var(--mantine-radius-md);
+  transition: border-color 120ms ease, background-color 120ms ease;
+}
+
+.choice[data-checked] {
+  border-color: var(--mantine-primary-color-filled);
+  background: var(--mantine-primary-color-light);
+}
+
 .th {
   font-size: var(--mantine-font-size-xs);
   font-weight: 500;
-  letter-spacing: 0.04em;
-  text-transform: uppercase;
   color: var(--mantine-color-dimmed);
+  background: var(--app-subtle);
   white-space: nowrap;
+}
+
+.productLogo {
+  display: block;
+  flex-shrink: 0;
+  object-fit: contain;
+  border-radius: 24%;
+}
+
+.productMark {
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.statGroup {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  overflow: hidden;
+}
+
+.statCell {
+  border-right: 1px solid var(--mantine-color-default-border);
+  border-bottom: 1px solid var(--mantine-color-default-border);
+  margin-right: -1px;
+  margin-bottom: -1px;
 }
 
 .dot {
@@ -39,6 +107,14 @@
 
 .divided > * + * {
   border-top: 1px solid var(--mantine-color-default-border);
+}
+
+.anchorTarget {
+  scroll-margin-top: 72px;
+}
+
+.preLine {
+  white-space: pre-line;
 }
 
 .mono {

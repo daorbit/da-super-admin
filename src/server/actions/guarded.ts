@@ -1,6 +1,7 @@
 import "server-only";
 import type { PlatformPermission } from "@da-orbit/platform-connector";
 import { unstable_rethrow } from "next/navigation";
+import { STEP_UP_REQUIRED } from "@/config/site";
 import { fail, stepUpRequired, type ActionState } from "@/lib/action-state";
 import { recordAudit } from "@/server/audit/record";
 import { getCurrentAdmin, type CurrentAdmin } from "@/server/auth/current-admin";
@@ -41,7 +42,7 @@ export async function guarded(options: GuardOptions, task: (ctx: GuardContext) =
     return fail(NOT_ALLOWED);
   }
 
-  if (options.stepUp && !hasFreshStepUp(admin.stepUpAt)) return stepUpRequired();
+  if (STEP_UP_REQUIRED && options.stepUp && !hasFreshStepUp(admin.stepUpAt)) return stepUpRequired();
 
   try {
     return await task({ admin, context });

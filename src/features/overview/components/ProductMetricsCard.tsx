@@ -3,6 +3,7 @@ import { Group, SimpleGrid, Skeleton, Text } from "@mantine/core";
 import { ArrowUpRight } from "lucide-react";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { Card, CardHeader } from "@/components/ui/Card";
+import { ProductMark } from "@/components/ui/ProductMark";
 import { routes } from "@/config/site";
 import { ProductStatusBadge } from "@/features/products/components/ProductStatusBadge";
 import { metricsFor } from "@/features/overview/server/metrics";
@@ -27,7 +28,8 @@ function Header({ product }: { product: ProductView }) {
   return (
     <CardHeader
       title={
-        <Group gap="xs">
+        <Group gap="xs" wrap="nowrap">
+          <ProductMark productKey={product.key} name={product.name} />
           {product.name}
           <ProductStatusBadge status={product.status} />
         </Group>

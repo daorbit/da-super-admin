@@ -9,7 +9,7 @@ export default async function SignInPage({ searchParams }: { searchParams: Promi
   const raw = (await searchParams)[NEXT_PARAM];
   const next = safeNextPath(typeof raw === "string" ? raw : null) ?? undefined;
   return (
-    <AuthCard title="Sign in to the console" description="Administrators only. Every action here is recorded.">
+    <AuthCard step="Step 1 of 2" title="Sign in to the console" description="Administrators only. Use the email you were invited with.">
       <SignInForm next={next} />
     </AuthCard>
   );

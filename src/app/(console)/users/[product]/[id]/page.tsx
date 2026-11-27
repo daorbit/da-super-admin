@@ -1,25 +1,26 @@
 import { Grid, GridCol, Group, Stack, Text } from "@mantine/core";
 import type { Metadata } from "next";
 import { notFound } from "next/navigation";
-import { after } from "next/server";
 import { ConnectorNotice } from "@/components/feedback/ConnectorNotice";
-import { Badge } from "@/components/ui/Badge";
 import { Card, CardHeader } from "@/components/ui/Card";
-import { PageHeader } from "@/components/ui/PageHeader";
-import { FactsCard } from "@/features/customers/components/FactsCard";
+import { FactsCard } from "@/components/ui/FactsCard";
+import { Stat, StatGroup } from "@/components/ui/Stat";
+import classes from "@/components/ui/ui.module.css";
 import { LinkedAccountsCard } from "@/features/customers/components/LinkedAccountsCard";
 import { PaymentsTable } from "@/features/customers/components/PaymentsTable";
-import { PlanBadge } from "@/features/customers/components/PlanBadge";
 import { SubscriptionsTable } from "@/features/customers/components/SubscriptionsTable";
+import { actionUser } from "@/features/customers/action-user";
+import { ImpersonateButton } from "@/features/customers/components/ImpersonateButton";
+import { UserActionsMenu } from "@/features/customers/components/UserActionsMenu";
+import { UserIdentity } from "@/features/customers/components/UserIdentity";
+import { canGrantSiteSlots, userActionsAllowed } from "@/features/customers/server/action-access";
 import { WorkspacesTable } from "@/features/customers/components/WorkspacesTable";
+import { paidTotals } from "@/features/customers/paid-total";
+import { loadUserDetail } from "@/features/customers/server/user-detail";
 import { formatDate, formatRelative } from "@/lib/format";
-import { recordAudit } from "@/server/audit/record";
+import { formatTotals } from "@/lib/money";
 import { requirePermission } from "@/server/auth/current-admin";
-import { fetchUser } from "@/server/connectors/products-api";
-import { linkedAccounts, syncAccounts } from "@/server/identity/linking";
 import { listProducts } from "@/server/products/products.service";
-import { can } from "@/server/rbac/access";
-import { requestContext } from "@/server/request-context";
 
 export const metadata: Metadata = { title: "User" };
 
@@ -39,66 +40,48 @@ export default async function UserPage({ params }: { params: Promise<{ product: 
   const product = products.find((entry) => entry.key === productKey);
   if (!product) notFound();
 
-  const result = await fetchUser(product, admin, id);
-  if (!result.ok) {
-    if (result.error === "not_found") notFound();
+  const load = await loadUserDetail(product, admin, id);
+  if (!load.ok) {
+    if (load.result.error === "not_found") notFound();
     return (
       <Card>
-        <ConnectorNotice productName={product.name} productKey={product.key} message={result.message} />
+        <ConnectorNotice productName={product.name} productKey={product.key} message={load.result.message} />
       </Card>
     );
   }
 
-  const detail = result.data;
-  await syncAccounts(product.key, [detail.user]);
-  const [linked, context] = await Promise.all([linkedAccounts(product.key, detail.user.id), requestContext()]);
-  after(() =>
-    recordAudit({
-      actor: { type: "admin", id: admin.id, email: admin.email },
-      action: "customer.viewed",
-      product: product.key,
-      target: { kind: "user", id: detail.user.id, label: detail.user.email },
-      context,
-    }).catch((error) => console.error("audit write failed", error)),
-  );
-
+  const { detail, linked } = load;
+  const allowed = userActionsAllowed(admin, product);
   const productNames = Object.fromEntries(products.map((entry) => [entry.key, entry.name]));
-  const visibleLinks = linked
-    .filter((account) => can(admin.access, "users:read", account.productKey))
-    .map((account) => ({
-      productKey: account.productKey,
-      externalId: account.externalId,
-      planName: account.planName,
-      lastActiveAt: account.lastActiveAt ? account.lastActiveAt.toISOString() : null,
-    }));
+  const paidPayments = detail.payments.filter((payment) => payment.status === "paid").length;
 
   return (
     <Stack gap="lg">
-      <PageHeader
-        title={detail.user.name || detail.user.email}
-        description={
-          <Group gap="xs">
-            <Text size="sm" c="dimmed">
-              {detail.user.email}
-            </Text>
-            <Badge>{product.name}</Badge>
-            <PlanBadge plan={detail.user.plan} />
-            <Text size="sm" c="dimmed">
-              Joined {formatDate(detail.user.createdAt)} · active {formatRelative(detail.user.lastActiveAt)}
-            </Text>
-          </Group>
-        }
-      />
+      <Group justify="space-between" align="flex-start" gap="md" wrap="wrap">
+        <UserIdentity user={detail.user} product={product} />
+        <Group gap="xs">
+          {allowed.impersonate && <ImpersonateButton productKey={product.key} user={actionUser(detail.user)} disabled={!allowed.live} />}
+          <UserActionsMenu productKey={product.key} user={actionUser(detail.user)} allowed={allowed} />
+        </Group>
+      </Group>
+
+      <StatGroup label="Account summary">
+        <Stat label="Joined" value={formatDate(detail.user.createdAt)} />
+        <Stat label="Last active" value={formatRelative(detail.user.lastActiveAt)} />
+        <Stat label="Paid to date" value={formatTotals(paidTotals(detail.payments))} detail={`${paidPayments} paid order${paidPayments === 1 ? "" : "s"}`} />
+        <Stat label={detail.workspaces.length ? "Workspaces" : "Subscriptions"} value={detail.workspaces.length || detail.subscriptions.length} />
+      </StatGroup>
+
       <Grid gap="lg">
         <GridCol span={{ base: 12, lg: 8 }}>
           <Stack gap="lg">
             {detail.workspaces.length > 0 && (
-              <Card>
+              <Card id="workspaces" className={classes.anchorTarget}>
                 <CardHeader title="Workspaces" description={`${detail.workspaces.length} workspace${detail.workspaces.length === 1 ? "" : "s"}`} />
-                <WorkspacesTable workspaces={detail.workspaces} />
+                <WorkspacesTable workspaces={detail.workspaces} productKey={product.key} canGrantSlots={canGrantSiteSlots(admin, product)} />
               </Card>
             )}
-            <Card>
+            <Card id="billing" className={classes.anchorTarget}>
               <CardHeader title="Subscriptions" />
               {detail.subscriptions.length ? (
                 <SubscriptionsTable productKey={product.key} subscriptions={detail.subscriptions} showOwner={false} />
@@ -115,7 +98,7 @@ export default async function UserPage({ params }: { params: Promise<{ product: 
         <GridCol span={{ base: 12, lg: 4 }}>
           <Stack gap="lg">
             <FactsCard title="Account" facts={[{ label: "User ID", value: detail.user.id }, { label: "Role", value: detail.user.role }, ...detail.facts]} />
-            <LinkedAccountsCard accounts={visibleLinks} productNames={productNames} />
+            <LinkedAccountsCard accounts={linked} productNames={productNames} />
           </Stack>
         </GridCol>
       </Grid>

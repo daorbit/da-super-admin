@@ -2,54 +2,92 @@ import { Group, Stack } from "@mantine/core";
 import { Inbox } from "lucide-react";
 import type { ReactNode } from "react";
 import { CursorPager } from "@/components/data/CursorPager";
+import { ScopeButton } from "@/components/data/ScopeButton";
 import { SegmentLinks } from "@/components/data/SegmentLinks";
 import { ConnectorNotice } from "@/components/feedback/ConnectorNotice";
-import { Card } from "@/components/ui/Card";
+import { OutOfScopeNotice } from "@/components/feedback/OutOfScopeNotice";
+import { Card, CardHeader } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { PageHeader } from "@/components/ui/PageHeader";
-import { ALL_STATUSES, productSegments, statusSegments } from "@/features/customers/segments";
+import { ProductMark } from "@/components/ui/ProductMark";
+import { ALL_STATUSES, statusSegments } from "@/features/customers/segments";
+import type { BillingSection } from "@/features/customers/server/billing-sections";
 import { hrefWith } from "@/lib/search-params";
-import type { ConnectorResult } from "@/server/connectors/client";
+import type { ProductView } from "@/server/products/products.service";
 
 type BillingListShellProps<T> = {
   title: string;
   description: string;
+  what: string;
   path: string;
-  products: { key: string; name: string }[];
-  product: { key: string; name: string } | null;
+  scope: ProductView | null;
+  sections: BillingSection<T>[];
+  paged: boolean;
   statuses: Record<string, string>;
   status?: string;
   cursor?: string;
-  result: ConnectorResult<{ items: T[]; nextCursor: string | null }> | null;
   emptyTitle: string;
-  children: (items: T[]) => ReactNode;
+  children: (items: T[], productKey: string) => ReactNode;
 };
 
-export function BillingListShell<T>({ title, description, path, products, product, statuses, status, cursor, result, emptyTitle, children }: BillingListShellProps<T>) {
-  const keep = { product: product?.key, status };
+function SectionBody<T>({ section, emptyTitle, children }: { section: BillingSection<T>; emptyTitle: string; children: BillingListShellProps<T>["children"] }) {
+  const { product, result } = section;
+  if (!result.ok) return <ConnectorNotice productName={product.name} productKey={product.key} message={result.message} />;
+  if (!result.data.items.length) return <EmptyState icon={Inbox} title={emptyTitle} />;
+  return children(result.data.items, product.key);
+}
+
+export function BillingListShell<T>({ title, description, what, path, scope, sections, paged, statuses, status, cursor, emptyTitle, children }: BillingListShellProps<T>) {
+  const single = paged ? sections[0] : undefined;
+
   return (
     <Stack gap="lg">
       <PageHeader title={title} description={description} />
       <Group gap="sm">
-        {products.length > 1 && product && <SegmentLinks label="Product" active={product.key} segments={productSegments(path, products, { status })} />}
-        <SegmentLinks label="Status" active={status ?? ALL_STATUSES} segments={statusSegments(path, statuses, { product: product?.key })} />
+        <SegmentLinks label="Status" active={status ?? ALL_STATUSES} segments={statusSegments(path, statuses, {})} />
       </Group>
-      <Card>
-        {!product || !result ? (
-          <EmptyState icon={Inbox} title="No products to show" description="You don't have access to any product with billing." />
-        ) : !result.ok ? (
-          <ConnectorNotice productName={product.name} productKey={product.key} message={result.message} />
-        ) : result.data.items.length ? (
-          children(result.data.items)
+
+      {sections.length === 0 ? (
+        scope ? (
+          <OutOfScopeNotice product={scope} what={what} />
         ) : (
-          <EmptyState icon={Inbox} title={emptyTitle} />
-        )}
-      </Card>
-      {result?.ok && (
+          <Card>
+            <EmptyState icon={Inbox} title="No products to show" description="You don't have access to any product with billing." />
+          </Card>
+        )
+      ) : (
+        sections.map((section) => (
+          <Card key={section.product.key}>
+            {!paged && (
+              <CardHeader
+                title={
+                  <Group gap="xs" wrap="nowrap">
+                    <ProductMark productKey={section.product.key} name={section.product.name} />
+                    {section.product.name}
+                  </Group>
+                }
+                actions={
+                  section.result.ok &&
+                  section.result.data.nextCursor && (
+                    <ScopeButton scopeKey={section.product.key} variant="subtle" color="gray" size="compact-xs">
+                      See All
+                    </ScopeButton>
+                  )
+                }
+              />
+            )}
+            <SectionBody section={section} emptyTitle={emptyTitle}>
+              {children}
+            </SectionBody>
+          </Card>
+        ))
+      )}
+
+      {single?.result.ok && (
         <CursorPager
           onFirstPage={!cursor}
-          firstHref={hrefWith(path, keep)}
-          nextHref={result.data.nextCursor ? hrefWith(path, { ...keep, cursor: result.data.nextCursor }) : null}
+          firstHref={hrefWith(path, { status })}
+          nextHref={single.result.data.nextCursor ? hrefWith(path, { status, cursor: single.result.data.nextCursor }) : null}
         />
       )}
     </Stack>

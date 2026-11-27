@@ -1,10 +1,11 @@
-import { Group, Stack } from "@mantine/core";
+import { Box, Group, Stack } from "@mantine/core";
 import { ChevronRight, ChevronsLeft, ScrollText } from "lucide-react";
 import type { Metadata } from "next";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { PageHeader } from "@/components/ui/PageHeader";
+import classes from "@/components/ui/ui.module.css";
 import { routes } from "@/config/site";
 import { AuditFilters } from "@/features/audit/components/AuditFilters";
 import { AuditList } from "@/features/audit/components/AuditList";
@@ -29,8 +30,12 @@ export default async function AuditPage({ searchParams }: { searchParams: Promis
         description="Every action in this console, in order. Entries are chained, so any edit or deletion is detectable."
         actions={<VerifyChainButton />}
       />
-      <AuditFilters values={filters} products={products.map((product) => ({ key: product.key, name: product.name }))} />
-      <Card>{rows.length ? <AuditList rows={rows} /> : <EmptyState icon={ScrollText} title="No matching events" description="Try different filters." />}</Card>
+      <Card>
+        <Box className={classes.cardHeader} px="md" py="sm">
+          <AuditFilters values={filters} products={products.map((product) => ({ key: product.key, name: product.name }))} />
+        </Box>
+        {rows.length ? <AuditList rows={rows} /> : <EmptyState icon={ScrollText} title="No matching events" description="Try different filters." />}
+      </Card>
       <Group justify="space-between">
         {filters.before ? (
           <ButtonLink href={routes.audit} variant="subtle" color="gray" leftSection={<ChevronsLeft size={16} />}>

@@ -1,18 +1,20 @@
-import { Group, Text, ThemeIcon } from "@mantine/core";
-import { Orbit } from "lucide-react";
+import { Group, Text } from "@mantine/core";
+import Image from "next/image";
 import classes from "@/components/layout/shell.module.css";
+import { Badge } from "@/components/ui/Badge";
 import { site } from "@/config/site";
 
 export function BrandMark({ compact = false }: { compact?: boolean }) {
   return (
     <Group gap={10} wrap="nowrap">
-      <ThemeIcon className={classes.brandMark} size={28} radius="md">
-        <Orbit size={16} />
-      </ThemeIcon>
+      <Image src={site.logo} alt={compact ? site.name : ""} width={28} height={28} priority className={classes.logo} />
       {!compact && (
-        <Text fw={600} size="sm">
-          {site.name}
-        </Text>
+        <Group gap={8} wrap="nowrap">
+          <Text fw={600} size="md" lh={1}>
+            {site.brand}
+          </Text>
+          <Badge>{site.shortName}</Badge>
+        </Group>
       )}
     </Group>
   );

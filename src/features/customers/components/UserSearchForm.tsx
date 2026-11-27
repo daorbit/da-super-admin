@@ -2,11 +2,10 @@ import { Group, TextInput } from "@mantine/core";
 import { Search } from "lucide-react";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 
-export function UserSearchForm({ query, product }: { query?: string; product?: string }) {
+export function UserSearchForm({ query }: { query?: string }) {
   return (
     <form method="get" role="search">
       <Group gap="xs" maw={560} wrap="nowrap">
-        {product && <input type="hidden" name="product" value={product} />}
         <TextInput
           name="q"
           defaultValue={query}

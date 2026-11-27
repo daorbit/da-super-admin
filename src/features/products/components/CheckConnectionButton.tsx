@@ -9,9 +9,7 @@ export function CheckConnectionButton({ action }: { action: () => Promise<Action
   const { submit } = useAdminAction(action);
   return (
     <form action={submit}>
-      <SubmitButton variant="default" size="xs" leftSection={<RefreshCw size={14} />}>
-        Check Connection
-      </SubmitButton>
+      <SubmitButton leftSection={<RefreshCw size={15} />}>Check Connection</SubmitButton>
     </form>
   );
 }

@@ -1,10 +1,11 @@
 "use client";
 
-import { Box, Text, ThemeIcon, UnstyledButton } from "@mantine/core";
+import { Box, Text, UnstyledButton } from "@mantine/core";
 import { ChevronRight, Link2 } from "lucide-react";
 import Link from "next/link";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
+import { ProductMark } from "@/components/ui/ProductMark";
 import classes from "@/components/ui/ui.module.css";
 import { routes } from "@/config/site";
 import { formatRelative } from "@/lib/format";
@@ -24,9 +25,7 @@ export function LinkedAccountsCard({ accounts, productNames }: { accounts: Linke
               href={routes.user(account.productKey, account.externalId)}
               className={classes.rowLink}
             >
-              <ThemeIcon variant="light" size={30} radius="md">
-                <Link2 size={15} />
-              </ThemeIcon>
+              <ProductMark productKey={account.productKey} name={productNames[account.productKey] ?? account.productKey} size={30} />
               <Box flex={1}>
                 <Text size="sm" fw={500}>
                   {productNames[account.productKey] ?? account.productKey}

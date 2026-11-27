@@ -27,7 +27,8 @@ import { getRole } from "@/server/roles/roles.service";
 const manage = { permission: "admins:manage" as const, stepUp: true };
 
 function done(message: string, data?: Record<string, string>) {
-  revalidatePath(routes.admins);
+  revalidatePath(routes.admins, "layout");
+  revalidatePath(routes.roles);
   return ok(message, data);
 }
 

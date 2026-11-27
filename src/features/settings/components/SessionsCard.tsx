@@ -16,7 +16,7 @@ export function SessionsCard({ sessions }: { sessions: SessionRow[] }) {
       <Box className={classes.divided}>
         {sessions.map((session) => (
           <Group key={session.id} gap="md" px="md" py="sm" wrap="nowrap">
-            <ThemeIcon variant="light" color="gray" size={34} radius="md">
+            <ThemeIcon variant="light" color={session.current ? "brand" : "gray"} size={36} radius="md">
               <Monitor size={17} />
             </ThemeIcon>
             <Box flex={1} miw={0}>

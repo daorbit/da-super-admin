@@ -2,7 +2,7 @@ import { Box, Card as MantineCard, Group, Text, Title, type BoxProps } from "@ma
 import type { ReactNode } from "react";
 import classes from "@/components/ui/ui.module.css";
 
-export function Card({ children, ...props }: BoxProps & { children: ReactNode; "aria-busy"?: boolean; "aria-label"?: string }) {
+export function Card({ children, ...props }: BoxProps & { children: ReactNode; id?: string; "aria-busy"?: boolean; "aria-label"?: string }) {
   return (
     <MantineCard component="section" {...props}>
       {children}
@@ -35,5 +35,18 @@ export function CardBody({ children, ...props }: BoxProps & { children: ReactNod
     <Box p="md" {...props}>
       {children}
     </Box>
+  );
+}
+
+export function CardFooter({ note, children }: { note?: ReactNode; children: ReactNode }) {
+  return (
+    <Group className={classes.cardFooter} justify={note ? "space-between" : "flex-end"} gap="sm" px="md" py="sm" wrap="wrap">
+      {note && (
+        <Text size="xs" c="dimmed">
+          {note}
+        </Text>
+      )}
+      <Group gap="xs">{children}</Group>
+    </Group>
   );
 }

@@ -1,8 +1,9 @@
 "use client";
 
 import { Stack } from "@mantine/core";
+import { ArrowLeft } from "lucide-react";
 import { useActionState } from "react";
-import { TextLink } from "@/components/ui/ButtonLink";
+import { ButtonLink } from "@/components/ui/ButtonLink";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 import { routes } from "@/config/site";
 import { CodeField } from "@/features/auth/components/CodeField";
@@ -16,13 +17,17 @@ export function VerifyForm() {
 
   return (
     <form action={formAction}>
-      <Stack gap="md">
-        <CodeField error={codeError} autoFocus />
+      <Stack gap="lg">
+        <CodeField error={codeError} autoFocus autoSubmit />
         {state.status === "error" && !codeError && <FormError message={state.message} />}
-        <SubmitButton fullWidth>Sign In</SubmitButton>
-        <TextLink href={routes.signIn} size="sm" c="dimmed" ta="center">
-          Use a different account
-        </TextLink>
+        <Stack gap="xs">
+          <SubmitButton fullWidth size="md">
+            Verify and Sign In
+          </SubmitButton>
+          <ButtonLink href={routes.signIn} variant="subtle" color="gray" fullWidth leftSection={<ArrowLeft size={15} />}>
+            Use a Different Account
+          </ButtonLink>
+        </Stack>
       </Stack>
     </form>
   );

@@ -1,11 +1,10 @@
 "use client";
 
-import { ActionIcon, Button, Group, Modal, Text, Tooltip, type ButtonProps } from "@mantine/core";
+import { ActionIcon, Button, Tooltip, type ButtonProps } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import type { ReactNode } from "react";
-import { HiddenFields, type HiddenValues } from "@/components/forms/HiddenFields";
-import { SubmitButton } from "@/components/ui/SubmitButton";
-import { useAdminAction } from "@/hooks/useAdminAction";
+import { ActionDialog } from "@/components/forms/ActionDialog";
+import type { HiddenValues } from "@/components/forms/HiddenFields";
 import type { ActionState } from "@/lib/action-state";
 
 type ConfirmActionButtonProps = {
@@ -20,6 +19,7 @@ type ConfirmActionButtonProps = {
   danger?: boolean;
   variant?: ButtonProps["variant"];
   size?: ButtonProps["size"];
+  children?: ReactNode;
 };
 
 export function ConfirmActionButton({
@@ -34,9 +34,9 @@ export function ConfirmActionButton({
   danger = false,
   variant = "default",
   size = "xs",
+  children,
 }: ConfirmActionButtonProps) {
   const [opened, { open, close }] = useDisclosure(false);
-  const { submit } = useAdminAction(action, { onSuccess: close });
 
   return (
     <>
@@ -51,20 +51,18 @@ export function ConfirmActionButton({
           {label}
         </Button>
       )}
-      <Modal opened={opened} onClose={close} title={title} size="sm">
-        <form action={submit}>
-          <HiddenFields values={values} />
-          <Text size="sm" c="dimmed">
-            {description}
-          </Text>
-          <Group justify="flex-end" gap="xs" mt="lg">
-            <Button variant="default" onClick={close}>
-              Cancel
-            </Button>
-            <SubmitButton color={danger ? "red" : undefined}>{confirmLabel}</SubmitButton>
-          </Group>
-        </form>
-      </Modal>
+      <ActionDialog
+        opened={opened}
+        onClose={close}
+        action={action}
+        values={values}
+        title={title}
+        description={description}
+        confirmLabel={confirmLabel}
+        danger={danger}
+      >
+        {children}
+      </ActionDialog>
     </>
   );
 }

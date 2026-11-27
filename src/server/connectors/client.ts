@@ -9,7 +9,9 @@ import type { ProductView } from "@/server/products/products.service";
 const API_PREFIX = "/api/platform/v1";
 const DEFAULT_TIMEOUT_MS = 6000;
 
-export type ConnectorFailure = "not_configured" | "unavailable" | "timeout" | "unauthorized" | "forbidden" | "not_found" | "error";
+export type ConnectorFailure = "not_configured" | "unavailable" | "timeout" | "unauthorized" | "forbidden" | "not_found" | "rejected" | "error";
+
+export type ConnectorMethod = "GET" | "POST" | "PUT" | "DELETE";
 
 export type ConnectorResult<T> = { ok: true; data: T; latencyMs: number } | { ok: false; error: ConnectorFailure; status?: number; message: string };
 
@@ -19,6 +21,8 @@ export type ConnectorCall = {
   scope: PlatformPermission;
   path: string;
   query?: Record<string, string | number | undefined | null>;
+  method?: ConnectorMethod;
+  body?: Record<string, unknown>;
   timeoutMs?: number;
 };
 
@@ -29,19 +33,29 @@ const MESSAGES: Record<ConnectorFailure, string> = {
   unauthorized: "This product rejected the console's credentials.",
   forbidden: "This product refused that request.",
   not_found: "Not found in this product.",
+  rejected: "This product didn't accept that change.",
   error: "This product returned an error.",
 };
 
-function failure(error: ConnectorFailure, status?: number): ConnectorResult<never> {
-  return { ok: false, error, status, message: MESSAGES[error] };
+function failure(error: ConnectorFailure, status?: number, message?: string): ConnectorResult<never> {
+  return { ok: false, error, status, message: message || MESSAGES[error] };
 }
 
 function failureFor(status: number): ConnectorFailure {
   if (status === 401) return "unauthorized";
   if (status === 403) return "forbidden";
   if (status === 404) return "not_found";
+  if (status === 400 || status === 409) return "rejected";
   if (status === 503) return "not_configured";
   return "error";
+}
+
+async function productMessage(response: Response): Promise<string | undefined> {
+  if (response.status !== 400 && response.status !== 409) return undefined;
+  const body = (await response.json().catch(() => null)) as { error?: unknown } | null;
+  if (typeof body?.error !== "string") return undefined;
+  const text = body.error.trim();
+  return text ? `${text.charAt(0).toUpperCase()}${text.slice(1)}${text.endsWith(".") ? "" : "."}` : undefined;
 }
 
 function buildUrl(baseUrl: string, path: string, query: ConnectorCall["query"]) {
@@ -59,16 +73,21 @@ export async function callConnector<T>(call: ConnectorCall): Promise<ConnectorRe
   const started = Date.now();
   try {
     const token = await signConnectorToken({ product: call.product.key, admin: call.admin, scopes: [call.scope] });
+    const headers: Record<string, string> = { authorization: `Bearer ${token}`, [HEADERS.requestId]: randomUUID(), accept: "application/json" };
+    if (call.body) headers["content-type"] = "application/json";
     const response = await fetch(buildUrl(call.product.baseUrl, call.path, call.query), {
-      headers: { authorization: `Bearer ${token}`, [HEADERS.requestId]: randomUUID(), accept: "application/json" },
+      method: call.method ?? "GET",
+      headers,
+      body: call.body ? JSON.stringify(call.body) : undefined,
       signal: AbortSignal.timeout(call.timeoutMs ?? DEFAULT_TIMEOUT_MS),
       cache: "no-store",
     });
     if (!response.ok) {
       if (response.status >= 500) recordFailure(call.product.key);
-      return failure(failureFor(response.status), response.status);
+      return failure(failureFor(response.status), response.status, await productMessage(response));
     }
-    const data = (await response.json()) as T;
+    const text = response.status === 204 ? "" : await response.text();
+    const data = (text ? JSON.parse(text) : null) as T;
     recordSuccess(call.product.key);
     return { ok: true, data, latencyMs: Date.now() - started };
   } catch (error) {

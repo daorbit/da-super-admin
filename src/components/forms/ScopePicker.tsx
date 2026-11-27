@@ -1,7 +1,8 @@
 "use client";
 
-import { Checkbox, Input, SegmentedControl, SimpleGrid, Stack } from "@mantine/core";
+import { Checkbox, Group, Input, SegmentedControl, SimpleGrid, Stack, Text } from "@mantine/core";
 import { useState } from "react";
+import { ProductMark } from "@/components/ui/ProductMark";
 
 export type ScopeOption = { key: string; name: string };
 
@@ -24,7 +25,17 @@ export function ScopePicker({ products, error }: { products: ScopeOption[]; erro
         {mode === "some" && (
           <SimpleGrid cols={2} spacing="xs">
             {products.map((product) => (
-              <Checkbox key={product.key} name="products" value={product.key} label={product.name} />
+              <Checkbox
+                key={product.key}
+                name="products"
+                value={product.key}
+                label={
+                  <Group gap={8} wrap="nowrap">
+                    <ProductMark productKey={product.key} name={product.name} size={18} />
+                    <Text size="sm">{product.name}</Text>
+                  </Group>
+                }
+              />
             ))}
           </SimpleGrid>
         )}

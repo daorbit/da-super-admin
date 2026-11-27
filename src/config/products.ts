@@ -1,6 +1,7 @@
 import type { KnownProductKey } from "@da-orbit/platform-connector";
+import type { MantineColor } from "@mantine/core";
 
-export const PRODUCT_CAPABILITIES = ["users", "billing", "payments", "metrics", "config", "health"] as const;
+export const PRODUCT_CAPABILITIES = ["users", "user-actions", "billing", "payments", "metrics", "config", "health"] as const;
 export type ProductCapability = (typeof PRODUCT_CAPABILITIES)[number];
 
 export const PRODUCT_STATUSES = ["active", "disabled", "maintenance"] as const;
@@ -27,7 +28,7 @@ export const PRODUCT_SEEDS: ProductSeed[] = [
     description: "Analytics, lead capture, scheduling, reports and the business apps workspace.",
     kind: "standalone",
     baseUrl: "https://quantalog-be.daorbit.in",
-    plannedCapabilities: ["users", "billing", "payments", "metrics", "config", "health"],
+    plannedCapabilities: ["users", "user-actions", "billing", "payments", "metrics", "config", "health"],
     sortOrder: 0,
   },
   {
@@ -63,12 +64,34 @@ export const PRODUCT_SEEDS: ProductSeed[] = [
 
 export const CAPABILITY_LABELS: Record<ProductCapability, string> = {
   users: "Users",
+  "user-actions": "User actions",
   billing: "Billing",
   payments: "Payments",
   metrics: "Metrics",
   config: "Configuration",
   health: "Health",
 };
+
+const PRODUCT_COLORS: Record<string, MantineColor> = {
+  quantalog: "indigo",
+  pexlora: "green",
+  "da-forms": "orange",
+  invoicing: "violet",
+};
+
+export function productColor(key: string): MantineColor {
+  return PRODUCT_COLORS[key] ?? "gray";
+}
+
+const PRODUCT_LOGOS: Record<string, string> = {
+  quantalog: "/products/quantalog.png",
+  pexlora: "/products/pexlora.png",
+  invoicing: "/products/invoicing.png",
+};
+
+export function productLogo(key: string): string | null {
+  return PRODUCT_LOGOS[key] ?? null;
+}
 
 export const STATUS_LABELS: Record<ProductStatus, string> = {
   active: "Active",

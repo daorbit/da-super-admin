@@ -1,7 +1,8 @@
-import { Text } from "@mantine/core";
-import { X } from "lucide-react";
+import { Group, Text, ThemeIcon } from "@mantine/core";
+import { Mail, X } from "lucide-react";
 import { ConfirmActionButton } from "@/components/forms/ConfirmActionButton";
-import { Card, CardHeader } from "@/components/ui/Card";
+import { Card } from "@/components/ui/Card";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { Table, TBody, Td, Th, THead, Tr } from "@/components/ui/Table";
 import { withdrawInvite } from "@/features/admins/server/actions";
 import { formatRelative } from "@/lib/format";
@@ -10,16 +11,22 @@ import { scopeLabel } from "@/lib/scope-label";
 export type InviteRow = { id: string; email: string; roleName: string; products: "*" | string[]; expiresAt: Date; createdAt: Date };
 
 export function InvitesCard({ invites, canManage, productNames }: { invites: InviteRow[]; canManage: boolean; productNames: Record<string, string> }) {
-  if (invites.length === 0) return null;
+  if (invites.length === 0) {
+    return (
+      <Card>
+        <EmptyState icon={Mail} title="No pending invites" description="Invites appear here until they're accepted, withdrawn or expire after 72 hours." />
+      </Card>
+    );
+  }
+
   return (
     <Card>
-      <CardHeader title="Pending invites" description="Invites that have not been accepted yet." />
       <Table>
         <THead>
           <Tr>
-            <Th>Email</Th>
+            <Th>Invited</Th>
             <Th>Role</Th>
-            <Th>Expires</Th>
+            <Th>Link ends</Th>
             {canManage && <Th ta="right">Actions</Th>}
           </Tr>
         </THead>
@@ -27,16 +34,26 @@ export function InvitesCard({ invites, canManage, productNames }: { invites: Inv
           {invites.map((invite) => (
             <Tr key={invite.id}>
               <Td>
-                <Text size="sm" fw={500}>
-                  {invite.email}
-                </Text>
+                <Group gap="sm" wrap="nowrap">
+                  <ThemeIcon variant="default" size={32} radius="xl">
+                    <Mail size={15} />
+                  </ThemeIcon>
+                  <div>
+                    <Text size="sm" fw={600}>
+                      {invite.email}
+                    </Text>
+                    <Text size="xs" c="dimmed">
+                      Sent {formatRelative(invite.createdAt)}
+                    </Text>
+                  </div>
+                </Group>
               </Td>
               <Td>
-                <Text size="sm">
-                  {invite.roleName}{" "}
-                  <Text span size="sm" c="dimmed">
-                    · {scopeLabel(invite.products, productNames)}
-                  </Text>
+                <Text size="sm" fw={500}>
+                  {invite.roleName}
+                </Text>
+                <Text size="xs" c="dimmed">
+                  {scopeLabel(invite.products, productNames)}
                 </Text>
               </Td>
               <Td>

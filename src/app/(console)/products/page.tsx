@@ -8,13 +8,17 @@ import { ProductsTable } from "@/features/products/components/ProductsTable";
 import { requirePermission } from "@/server/auth/current-admin";
 import { can } from "@/server/rbac/access";
 import { listProducts } from "@/server/products/products.service";
+import { currentScope, withinScope } from "@/server/products/scope";
 
 export const metadata: Metadata = { title: "Products" };
 
 export default async function ProductsPage() {
   const admin = await requirePermission("products:read");
-  const all = await listProducts();
-  const products = all.filter((product) => can(admin.access, "products:read", product.key));
+  const [all, scope] = await Promise.all([listProducts(), currentScope(admin)]);
+  const products = withinScope(
+    all.filter((product) => can(admin.access, "products:read", product.key)),
+    scope,
+  );
   const names = Object.fromEntries(all.map((product) => [product.key, product.name]));
 
   return (

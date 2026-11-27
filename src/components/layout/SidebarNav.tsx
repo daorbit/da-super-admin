@@ -5,28 +5,44 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { NAV_ICONS } from "@/components/layout/nav-icons";
 import classes from "@/components/layout/shell.module.css";
-import { findNavItem, type NavSection } from "@/config/navigation";
+import { Badge } from "@/components/ui/Badge";
+import { findNavLocation, isLinked, type NavSection } from "@/config/navigation";
 
 export function SidebarNav({ sections, onNavigate }: { sections: NavSection[]; onNavigate?: () => void }) {
   const pathname = usePathname();
-  const active = findNavItem(pathname);
+  const active = findNavLocation(pathname, sections)?.item;
 
   return (
-    <Stack gap="lg" component="nav" aria-label="Main">
-      {sections.map((section) => (
+    <Stack gap="md" component="nav" aria-label="Main">
+      {sections.map((section, index) => (
         <div key={section.title}>
-          <Text className={classes.sectionLabel}>{section.title}</Text>
+          {index > 0 && <Text className={classes.sectionLabel}>{section.title}</Text>}
           <Stack gap={2}>
             {section.items.map((item) => {
               const Icon = NAV_ICONS[item.icon];
+              const icon = <Icon size={16} strokeWidth={1.8} />;
+              if (!isLinked(item)) {
+                return (
+                  <NavLink
+                    key={item.label}
+                    component="div"
+                    label={item.label}
+                    leftSection={icon}
+                    rightSection={<Badge>Soon</Badge>}
+                    className={classes.navLink}
+                    data-soon
+                    aria-disabled
+                  />
+                );
+              }
               return (
                 <NavLink
-                  key={item.href}
+                  key={item.label}
                   component={Link}
                   href={item.href}
                   label={item.label}
                   active={active?.href === item.href}
-                  leftSection={<Icon size={17} strokeWidth={1.8} />}
+                  leftSection={icon}
                   className={classes.navLink}
                   onClick={onNavigate}
                 />

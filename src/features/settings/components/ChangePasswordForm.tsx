@@ -2,7 +2,7 @@
 
 import { PasswordInput, Stack } from "@mantine/core";
 import { useRef } from "react";
-import { Card, CardBody, CardHeader } from "@/components/ui/Card";
+import { Card, CardBody, CardFooter, CardHeader } from "@/components/ui/Card";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 import { changePassword } from "@/features/auth/server/account-actions";
 import { useAdminAction } from "@/hooks/useAdminAction";
@@ -15,9 +15,9 @@ export function ChangePasswordForm() {
   return (
     <Card>
       <CardHeader title="Password" description="Changing it signs out every other device." />
-      <CardBody>
-        <form ref={form} action={submit}>
-          <Stack gap="md" maw={400}>
+      <form ref={form} action={submit}>
+        <CardBody>
+          <Stack gap="md">
             <PasswordInput label="Current password" name="current" autoComplete="current-password" required error={fieldError(state, "current")} />
             <PasswordInput
               label="New password"
@@ -28,10 +28,12 @@ export function ChangePasswordForm() {
               error={fieldError(state, "password")}
             />
             <PasswordInput label="Confirm new password" name="confirm" autoComplete="new-password" required error={fieldError(state, "confirm")} />
-            <SubmitButton w="fit-content">Change Password</SubmitButton>
           </Stack>
-        </form>
-      </CardBody>
+        </CardBody>
+        <CardFooter>
+          <SubmitButton>Change Password</SubmitButton>
+        </CardFooter>
+      </form>
     </Card>
   );
 }

@@ -1,9 +1,10 @@
-import { Group, Text, ThemeIcon } from "@mantine/core";
-import { Boxes } from "lucide-react";
+import { Group, Text } from "@mantine/core";
 import { Badge } from "@/components/ui/Badge";
 import { TextLink } from "@/components/ui/ButtonLink";
+import { ProductMark } from "@/components/ui/ProductMark";
 import { Table, TBody, Td, Th, THead, Tr } from "@/components/ui/Table";
 import { routes } from "@/config/site";
+import { ProductHealthBadge } from "@/features/products/components/ProductHealthBadge";
 import { ProductStatusBadge } from "@/features/products/components/ProductStatusBadge";
 import { productsCopy } from "@/features/products/copy";
 import { formatRelative } from "@/lib/format";
@@ -26,11 +27,9 @@ export function ProductsTable({ products, names }: { products: ProductView[]; na
           <Tr key={product.key}>
             <Td>
               <Group gap="sm" wrap="nowrap">
-                <ThemeIcon variant="light" size={34} radius="md">
-                  <Boxes size={17} />
-                </ThemeIcon>
+                <ProductMark productKey={product.key} name={product.name} size={32} />
                 <div>
-                  <TextLink href={routes.product(product.key)} fw={500} size="sm" c="var(--mantine-color-text)">
+                  <TextLink href={routes.product(product.key)} fw={600} size="sm" c="var(--mantine-color-text)">
                     {product.name}
                   </TextLink>
                   <Text size="xs" c="dimmed" lineClamp={1} maw={360}>
@@ -46,15 +45,14 @@ export function ProductsTable({ products, names }: { products: ProductView[]; na
             </Td>
             <Td>{product.connected ? <Badge tone="success">{product.connectorVersion}</Badge> : <Badge>{productsCopy.notConnected}</Badge>}</Td>
             <Td>
-              {product.lastHealth.at ? (
-                <Badge tone={product.lastHealth.ok ? "success" : "danger"} dot>
-                  {product.lastHealth.ok ? "Healthy" : "Problem"} · {formatRelative(product.lastHealth.at)}
-                </Badge>
-              ) : (
-                <Text size="sm" c="dimmed">
-                  Not checked
-                </Text>
-              )}
+              <Group gap={6} wrap="nowrap">
+                <ProductHealthBadge health={product.lastHealth} />
+                {product.lastHealth.at && (
+                  <Text size="xs" c="dimmed">
+                    {formatRelative(product.lastHealth.at)}
+                  </Text>
+                )}
+              </Group>
             </Td>
             <Td>
               <ProductStatusBadge status={product.status} />

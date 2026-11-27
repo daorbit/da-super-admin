@@ -1,50 +1,122 @@
 .header {
-  background: color-mix(in srgb, var(--app-canvas) 88%, transparent);
+  background: color-mix(in srgb, var(--app-surface) 86%, transparent);
   backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--mantine-color-default-border);
 }
 
 .navbar {
-  background: var(--app-surface);
+  background: var(--app-canvas);
+  border-right: 1px solid var(--mantine-color-default-border);
+}
+
+.navTop {
+  display: flex;
+  flex-direction: column;
+  gap: var(--mantine-spacing-sm);
+  padding: 14px var(--mantine-spacing-sm) var(--mantine-spacing-xs);
+}
+
+.navBottom {
+  padding: var(--mantine-spacing-xs) var(--mantine-spacing-sm) var(--mantine-spacing-sm);
+  border-top: 1px solid var(--mantine-color-default-border);
 }
 
 .main {
-  background: var(--app-canvas);
+  background: var(--app-surface);
 }
 
 .content {
-  max-width: 1200px;
+  max-width: 1680px;
   margin: 0 auto;
   width: 100%;
 }
 
+.logo {
+  display: block;
+  flex-shrink: 0;
+}
+
 .sectionLabel {
   font-size: 11px;
-  font-weight: 500;
-  letter-spacing: 0.06em;
+  font-weight: 600;
+  letter-spacing: 0.05em;
   text-transform: uppercase;
   color: var(--mantine-color-dimmed);
-  padding: 0 var(--mantine-spacing-xs);
+  padding: 0 10px;
   margin-bottom: 4px;
 }
 
 .navLink {
   border-radius: var(--mantine-radius-md);
   font-weight: 500;
+  color: var(--app-nav-text);
+  padding-block: 7px;
 }
 
-.searchTrigger {
-  width: 100%;
-  max-width: 340px;
-  justify-content: space-between;
+.navLink:hover {
+  background: var(--app-nav-active);
+  color: var(--mantine-color-text);
+}
+
+.navLink[data-soon],
+.navLink[data-soon]:hover {
+  background: transparent;
   color: var(--mantine-color-dimmed);
-  font-weight: 400;
+  cursor: default;
 }
 
-.kbd {
-  font-size: 11px;
+.navLink[data-active],
+.navLink[data-active]:hover {
+  background: var(--app-nav-active);
+  color: var(--mantine-color-text);
+  font-weight: 600;
 }
 
-.brandMark {
-  background: light-dark(var(--mantine-color-dark-7), var(--mantine-color-gray-0));
-  color: light-dark(var(--mantine-color-white), var(--mantine-color-dark-7));
+.scopeTrigger {
+  display: inline-flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  max-width: 280px;
+  height: 40px;
+  padding: 0 10px 0 6px;
+  border-radius: var(--mantine-radius-md);
+  transition: background-color 120ms ease;
+}
+
+.scopeTrigger:hover,
+.scopeTrigger[data-expanded] {
+  background: var(--app-subtle);
+}
+
+.crumbSlash {
+  color: var(--app-border-strong);
+  font-size: 20px;
+  font-weight: 300;
+  line-height: 1;
+  user-select: none;
+}
+
+.account {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  width: 100%;
+  padding: 8px;
+  border-radius: var(--mantine-radius-md);
+  transition: background-color 120ms ease;
+}
+
+.account:hover,
+.account[data-expanded] {
+  background: var(--app-nav-active);
+}
+
+.dimIcon {
+  flex-shrink: 0;
+  color: var(--mantine-color-dimmed);
+}
+
+.crumbs {
+  min-width: 0;
 }

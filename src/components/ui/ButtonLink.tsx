@@ -1,6 +1,6 @@
 "use client";
 
-import { Anchor, Button, type AnchorProps, type ButtonProps } from "@mantine/core";
+import { ActionIcon, Anchor, Button, type ActionIconProps, type AnchorProps, type ButtonProps } from "@mantine/core";
 import Link from "next/link";
 import type { ReactNode } from "react";
 
@@ -9,6 +9,14 @@ export function ButtonLink({ href, children, ...props }: ButtonProps & { href: s
     <Button component={Link} href={href} {...props}>
       {children}
     </Button>
+  );
+}
+
+export function IconLink({ href, label, children, ...props }: ActionIconProps & { href: string; label: string; children: ReactNode }) {
+  return (
+    <ActionIcon component={Link} href={href} aria-label={label} {...props}>
+      {children}
+    </ActionIcon>
   );
 }
 

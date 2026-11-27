@@ -1,7 +1,7 @@
 "use client";
 
-import { Group, Stack, Textarea, TextInput } from "@mantine/core";
-import { Card, CardBody, CardHeader } from "@/components/ui/Card";
+import { Stack, Textarea, TextInput } from "@mantine/core";
+import { Card, CardBody, CardFooter, CardHeader } from "@/components/ui/Card";
 import { SubmitButton } from "@/components/ui/SubmitButton";
 import { useAdminAction } from "@/hooks/useAdminAction";
 import { fieldError, type ActionState } from "@/lib/action-state";
@@ -17,10 +17,10 @@ export function ProductSettingsForm({ action, initial, readOnly }: ProductSettin
 
   return (
     <Card>
-      <CardHeader title="Connection settings" description="Where the console reaches this product's connector." />
-      <CardBody>
-        <form action={submit}>
-          <Stack gap="md">
+      <CardHeader title="Connection" description="Where the console sends signed requests. Secrets are never stored or shown here." />
+      <form action={submit}>
+        <CardBody>
+          <Stack gap="md" maw={560}>
             <TextInput
               label="API base URL"
               description="The product backend, without a trailing slash."
@@ -32,14 +32,14 @@ export function ProductSettingsForm({ action, initial, readOnly }: ProductSettin
             />
             <TextInput label="Health check path" name="healthPath" defaultValue={initial.healthPath} placeholder="/api/health" disabled={readOnly} error={fieldError(state, "healthPath")} />
             <Textarea label="Description" name="description" defaultValue={initial.description} maxLength={300} disabled={readOnly} error={fieldError(state, "description")} />
-            {!readOnly && (
-              <Group justify="flex-end">
-                <SubmitButton>Save Changes</SubmitButton>
-              </Group>
-            )}
           </Stack>
-        </form>
-      </CardBody>
+        </CardBody>
+        {!readOnly && (
+          <CardFooter>
+            <SubmitButton>Save Changes</SubmitButton>
+          </CardFooter>
+        )}
+      </form>
     </Card>
   );
 }

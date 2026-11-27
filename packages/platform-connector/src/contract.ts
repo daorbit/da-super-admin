@@ -17,6 +17,12 @@ export type HealthResponse = { ok: boolean; product: string; time: string; check
 
 export type AccountStatus = "active" | "suspended" | "deactivated";
 
+export const USER_AUDIENCES = ["internal", "external"] as const;
+export type UserAudience = (typeof USER_AUDIENCES)[number];
+
+export const PRODUCT_USER_ROLES = ["user", "admin"] as const;
+export type ProductUserRole = (typeof PRODUCT_USER_ROLES)[number];
+
 export type PlanSummary = {
   key: string;
   name: string;
@@ -34,6 +40,8 @@ export type PlatformUser = {
   createdAt: string;
   lastActiveAt: string | null;
   plan: PlanSummary | null;
+  avatarUrl?: string | null;
+  audience?: UserAudience;
 };
 
 export type PlatformWorkspace = {

@@ -1,21 +1,46 @@
 .page {
   min-height: 100dvh;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  background: var(--app-surface);
+}
+
+.aside {
+  display: none;
+}
+
+.formSide {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   justify-content: center;
-  padding: 12vh var(--mantine-spacing-md) var(--mantine-spacing-xl);
-  background:
-    radial-gradient(60rem 30rem at 50% -10%, light-dark(rgba(73, 85, 239, 0.08), rgba(85, 96, 240, 0.12)), transparent 70%),
-    var(--app-canvas);
+  padding: 48px var(--mantine-spacing-md);
 }
 
 .panel {
   width: 100%;
-  max-width: 420px;
+  max-width: 400px;
 }
 
-.card {
-  background: var(--app-surface);
+.help {
+  padding-top: var(--mantine-spacing-md);
+  border-top: 1px solid var(--mantine-color-default-border);
+}
+
+.heroTitle {
+  letter-spacing: -0.02em;
+}
+
+.asideBody {
+  position: relative;
+  z-index: 1;
+}
+
+.watermark {
+  position: absolute;
+  right: -120px;
+  bottom: -120px;
+  opacity: 0.07;
+  pointer-events: none;
 }
 
 .qr {
@@ -29,4 +54,42 @@
   font-family: var(--mantine-font-family-monospace);
   word-break: break-all;
   user-select: all;
+}
+
+.stepNumber {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 24px;
+  height: 24px;
+  border-radius: 999px;
+  background: var(--mantine-primary-color-light);
+  color: var(--mantine-primary-color-light-color);
+  font-size: 12px;
+  font-weight: 700;
+  flex-shrink: 0;
+}
+
+.section {
+  padding: var(--mantine-spacing-md);
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-lg);
+}
+
+@media (min-width: 62em) {
+  .page {
+    grid-template-columns: minmax(0, 5fr) minmax(0, 6fr);
+  }
+
+  .aside {
+    position: relative;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    gap: var(--mantine-spacing-xl);
+    padding: 48px;
+    background: var(--app-canvas);
+    border-right: 1px solid var(--mantine-color-default-border);
+  }
 }

@@ -1,8 +1,9 @@
 "use client";
 
-import { Card, Group, SimpleGrid, Text, ThemeIcon, UnstyledButton } from "@mantine/core";
-import { Boxes, ChevronRight } from "lucide-react";
+import { Card, Group, SimpleGrid, Text, UnstyledButton } from "@mantine/core";
+import { ChevronRight } from "lucide-react";
 import Link from "next/link";
+import { ProductMark } from "@/components/ui/ProductMark";
 import classes from "@/components/ui/ui.module.css";
 import { STATUS_LABELS, type ProductStatus } from "@/config/products";
 import { routes } from "@/config/site";
@@ -15,9 +16,7 @@ export function ProductTiles({ products }: { products: ProductTile[] }) {
       {products.map((product) => (
         <Card key={product.key}>
           <UnstyledButton component={Link} href={routes.product(product.key)} className={classes.rowLink} py="md">
-            <ThemeIcon variant="light" size={34} radius="md">
-              <Boxes size={17} />
-            </ThemeIcon>
+            <ProductMark productKey={product.key} name={product.name} size={34} />
             <div>
               <Text size="sm" fw={600}>
                 {product.name}

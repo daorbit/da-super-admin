@@ -41,6 +41,24 @@ export function formatCount(value: number) {
   return new Intl.NumberFormat("en-IN").format(value);
 }
 
+const BYTE_UNITS = ["B", "KB", "MB", "GB", "TB"];
+
+export function formatBytes(value: number | null | undefined) {
+  if (value === null || value === undefined || !Number.isFinite(value)) return "—";
+  let size = Math.max(0, value);
+  let unit = 0;
+  while (size >= 1024 && unit < BYTE_UNITS.length - 1) {
+    size /= 1024;
+    unit += 1;
+  }
+  return `${size >= 10 || unit === 0 ? Math.round(size) : size.toFixed(1)} ${BYTE_UNITS[unit]}`;
+}
+
+export function formatPercent(part: number, whole: number) {
+  if (!whole) return "—";
+  return `${Math.min(999, Math.round((part / whole) * 100))}%`;
+}
+
 export function describeUserAgent(userAgent: string) {
   const browser = /Edg\//.test(userAgent)
     ? "Edge"

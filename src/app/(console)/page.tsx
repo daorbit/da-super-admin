@@ -9,11 +9,13 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { routes } from "@/config/site";
 import { AuditList } from "@/features/audit/components/AuditList";
 import { PlatformTotalsRow, PlatformTotalsSkeleton } from "@/features/overview/components/PlatformTotalsRow";
+import { ProductAlerts } from "@/features/overview/components/ProductAlerts";
 import { ProductMetricsCard, ProductMetricsSkeleton } from "@/features/overview/components/ProductMetricsCard";
 import { ProductTiles } from "@/features/overview/components/ProductTiles";
 import { loadOverview } from "@/features/overview/server/queries";
 import { metricProducts, OVERVIEW_DAYS, overviewRange } from "@/features/overview/server/metrics";
 import { requireCurrentAdmin } from "@/server/auth/current-admin";
+import { currentScope, withinScope } from "@/server/products/scope";
 import { can } from "@/server/rbac/access";
 
 export const metadata: Metadata = { title: "Overview" };
@@ -21,26 +23,34 @@ export const metadata: Metadata = { title: "Overview" };
 export default async function OverviewPage() {
   const admin = await requireCurrentAdmin();
   const includeAudit = can(admin.access, "audit:read");
-  const data = await loadOverview({ includeAudit, includeAdmins: can(admin.access, "admins:read") });
-  const visible = data.products.filter((product) => can(admin.access, "products:read", product.key));
-  const measured = metricProducts(data.products, admin);
+  const [data, scope] = await Promise.all([loadOverview({ includeAudit, includeAdmins: can(admin.access, "admins:read") }), currentScope(admin)]);
+  const visible = withinScope(
+    data.products.filter((product) => can(admin.access, "products:read", product.key)),
+    scope,
+  );
+  const measured = withinScope(metricProducts(data.products, admin), scope);
   const unmeasured = visible.filter((product) => !measured.includes(product));
+  const hasTotals = measured.some((product) => product.kind === "standalone");
   const range = overviewRange();
-  const firstName = admin.name.split(" ")[0] ?? admin.name;
 
   return (
     <Stack gap="xl">
-      <PageHeader title={`Welcome back, ${firstName}`} description={`Last ${OVERVIEW_DAYS} days across every product you can see. Figures refresh every few minutes.`} />
+      <PageHeader
+        title="Overview"
+        description={`${scope ? scope.name : "Every product you can see"}, last ${OVERVIEW_DAYS} days. Figures refresh every few minutes.`}
+      />
 
-      {measured.length > 0 && (
+      <ProductAlerts products={visible} />
+
+      {hasTotals && (
         <Suspense fallback={<PlatformTotalsSkeleton />}>
           <PlatformTotalsRow products={measured} admin={admin} range={range} />
         </Suspense>
       )}
 
       <Stack gap="sm">
-        <Title order={2}>Products</Title>
-        <SimpleGrid cols={{ base: 1, md: 2 }} spacing="md">
+        <Title order={2}>{scope ? "Product" : "Products"}</Title>
+        <SimpleGrid cols={{ base: 1, md: scope ? 1 : 2 }} spacing="md">
           {measured.map((product) => (
             <Suspense key={product.key} fallback={<ProductMetricsSkeleton product={product} />}>
               <ProductMetricsCard product={product} admin={admin} range={range} />
@@ -63,7 +73,7 @@ export default async function OverviewPage() {
       {includeAudit && (
         <Card>
           <CardHeader
-            title="Recent activity"
+            title="Recent admin activity"
             actions={
               <ButtonLink href={routes.audit} variant="subtle" color="gray" size="compact-xs">
                 View All

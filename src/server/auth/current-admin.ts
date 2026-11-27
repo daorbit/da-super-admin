@@ -45,7 +45,7 @@ export const getCurrentAdmin = cache(async (): Promise<CurrentAdmin | null> => {
 
 export async function requireCurrentAdmin(): Promise<CurrentAdmin> {
   const admin = await getCurrentAdmin();
-  if (!admin) redirect(routes.signIn);
+  if (!admin) redirect((await readSessionCookie()) ? routes.sessionEnded : routes.signIn);
   return admin;
 }
 

@@ -9,6 +9,7 @@ export const PLATFORM_PERMISSIONS = [
   "users:roles",
   "users:impersonate",
   "users:link",
+  "users:email",
   "plans:read",
   "plans:edit",
   "plans:publish",

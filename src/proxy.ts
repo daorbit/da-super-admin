@@ -14,7 +14,8 @@ export async function proxy(request: NextRequest) {
   if (!session && !isPublic(pathname)) {
     return NextResponse.redirect(new URL(withNextParam(routes.signIn, `${pathname}${search}`), request.url));
   }
-  if (session && (pathname === routes.signIn || pathname === routes.verify)) {
+  const isPageLoad = request.method === "GET" || request.method === "HEAD";
+  if (session && isPageLoad && (pathname === routes.signIn || pathname === routes.verify)) {
     return NextResponse.redirect(new URL(routes.home, request.url));
   }
   return NextResponse.next();

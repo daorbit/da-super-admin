@@ -1,3 +1,4 @@
+import { Link2Off, UserPlus } from "lucide-react";
 import type { Metadata } from "next";
 import { AuthCard } from "@/features/auth/components/AuthCard";
 import { InviteForm } from "@/features/auth/components/InviteForm";
@@ -12,12 +13,12 @@ export default async function InvitePage({ params }: { params: Promise<{ token: 
   const invite = await findOpenInvite(token);
 
   if (!invite) {
-    return <AuthCard title="Invite unavailable" description={authCopy.inviteInvalid} />;
+    return <AuthCard icon={Link2Off} title="Invite unavailable" description={authCopy.inviteInvalid} />;
   }
 
   const qrDataUrl = await totpQrDataUrl(invite.email, invite.totpSecret);
   return (
-    <AuthCard title="Join the console" description="Create your administrator account. Two-factor authentication is required.">
+    <AuthCard icon={UserPlus} title="Join the console" description="Set up your administrator account. It takes about a minute.">
       <InviteForm token={token} email={invite.email} qrDataUrl={qrDataUrl} secret={invite.totpSecret} />
     </AuthCard>
   );
