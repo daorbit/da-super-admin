@@ -13,7 +13,7 @@ import { statusSegments } from "@/features/customers/segments";
 import { QuantalogPage } from "@/features/quantalog/components/QuantalogPage";
 import { ReferralSettingsFields } from "@/features/quantalog/components/ReferralSettingsFields";
 import { ReferralsTable } from "@/features/quantalog/components/ReferralsTable";
-import { SettingsForm } from "@/features/quantalog/components/SettingsForm";
+import { SettingsForm } from "@/components/forms/SettingsForm";
 import { saveReferralSettingsAction, setReferralCodeAction } from "@/features/quantalog/server/actions";
 import { loadReferralOverview, loadReferrals, loadReferralSettings, loadTopReferrers } from "@/features/quantalog/server/queries";
 import { REFERRAL_STATUSES } from "@/features/quantalog/types";

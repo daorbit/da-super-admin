@@ -35,6 +35,9 @@ export const routes = {
     alerts: "/quantalog/alerts",
     status: "/quantalog/status",
   },
+  pexlora: {
+    reviews: "/pexlora/reviews",
+  },
 } as const;
 
 export const publicPaths = ["/signin", "/verify", "/invite"] as const;
@@ -45,4 +48,6 @@ export const STEP_UP_MINUTES = 5;
 export const STEP_UP_REQUIRED = false;
 export const PENDING_LOGIN_MINUTES = 10;
 export const INVITE_VALID_HOURS = 72;
+export const PASSWORD_MIN_LENGTH = 6;
+export const PASSWORD_HINT = `At least ${PASSWORD_MIN_LENGTH} characters.`;
 export const AUDIT_PAGE_SIZE = 50;

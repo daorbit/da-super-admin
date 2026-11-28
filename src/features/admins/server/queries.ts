@@ -3,11 +3,11 @@ import type { InviteRow } from "@/features/admins/components/InvitesCard";
 import { listAdmins } from "@/server/admins/admins.service";
 import { listOpenInvites } from "@/server/admins/invites";
 import { heldPermissions, normaliseScope, type Access } from "@/server/rbac/access";
-import { listProducts } from "@/server/products/products.service";
+import { cachedProducts } from "@/server/products/cached";
 import { listRoles } from "@/server/roles/roles.service";
 
 export async function loadTeam(access: Access) {
-  const [admins, invites, roles, products] = await Promise.all([listAdmins(), listOpenInvites(), listRoles(), listProducts()]);
+  const [admins, invites, roles, products] = await Promise.all([listAdmins(), listOpenInvites(), listRoles(), cachedProducts()]);
   const roleNames = new Map(roles.map((role) => [role.id, role.name]));
   const held = heldPermissions(access);
 

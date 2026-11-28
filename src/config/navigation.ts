@@ -125,7 +125,7 @@ const PRODUCT_SECTIONS: Record<string, (key: string) => NavSection[]> = {
       scoped: true,
       items: [
         { label: "Users", href: routes.users, icon: "users", permission: "users:read" },
-        { label: "Reviews", icon: "reviews", permission: "users:read" },
+        { label: "Reviews", href: routes.pexlora.reviews, icon: "reviews", permission: "users:read" },
       ],
     },
     {

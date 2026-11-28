@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 import { ConnectorNotice } from "@/components/feedback/ConnectorNotice";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { FactsCard } from "@/components/ui/FactsCard";
+import { RefreshButton } from "@/components/ui/RefreshButton";
 import { Stat, StatGroup } from "@/components/ui/Stat";
 import classes from "@/components/ui/ui.module.css";
 import { LinkedAccountsCard } from "@/features/customers/components/LinkedAccountsCard";
@@ -13,14 +14,16 @@ import { actionUser } from "@/features/customers/action-user";
 import { ImpersonateButton } from "@/features/customers/components/ImpersonateButton";
 import { UserActionsMenu } from "@/features/customers/components/UserActionsMenu";
 import { UserIdentity } from "@/features/customers/components/UserIdentity";
-import { canGrantSiteSlots, userActionsAllowed } from "@/features/customers/server/action-access";
+import { canGrantSiteSlots, supportsActions, userActionsAllowed } from "@/features/customers/server/action-access";
 import { WorkspacesTable } from "@/features/customers/components/WorkspacesTable";
 import { paidTotals } from "@/features/customers/paid-total";
 import { loadUserDetail } from "@/features/customers/server/user-detail";
+import { PexloraUserProfile } from "@/features/pexlora/components/PexloraUserProfile";
+import { PEXLORA_KEY } from "@/server/connectors/product-admin";
 import { formatDate, formatRelative } from "@/lib/format";
 import { formatTotals } from "@/lib/money";
 import { requirePermission } from "@/server/auth/current-admin";
-import { listProducts } from "@/server/products/products.service";
+import { cachedProducts } from "@/server/products/cached";
 
 export const metadata: Metadata = { title: "User" };
 
@@ -36,9 +39,12 @@ export default async function UserPage({ params }: { params: Promise<{ product: 
   const { product: productKey, id: rawId } = await params;
   const id = decodeURIComponent(rawId);
   const admin = await requirePermission("users:read", productKey);
-  const products = await listProducts();
+  const products = await cachedProducts();
   const product = products.find((entry) => entry.key === productKey);
   if (!product) notFound();
+  const productNames = Object.fromEntries(products.map((entry) => [entry.key, entry.name]));
+
+  if (product.key === PEXLORA_KEY && supportsActions(product)) return <PexloraUserProfile product={product} admin={admin} id={id} productNames={productNames} />;
 
   const load = await loadUserDetail(product, admin, id);
   if (!load.ok) {
@@ -52,7 +58,6 @@ export default async function UserPage({ params }: { params: Promise<{ product: 
 
   const { detail, linked } = load;
   const allowed = userActionsAllowed(admin, product);
-  const productNames = Object.fromEntries(products.map((entry) => [entry.key, entry.name]));
   const paidPayments = detail.payments.filter((payment) => payment.status === "paid").length;
 
   return (
@@ -62,6 +67,7 @@ export default async function UserPage({ params }: { params: Promise<{ product: 
         <Group gap="xs">
           {allowed.impersonate && <ImpersonateButton productKey={product.key} user={actionUser(detail.user)} disabled={!allowed.live} />}
           <UserActionsMenu productKey={product.key} user={actionUser(detail.user)} allowed={allowed} />
+          <RefreshButton />
         </Group>
       </Group>
 

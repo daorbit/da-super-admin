@@ -1,21 +1,24 @@
-import { Grid, GridCol, Stack } from "@mantine/core";
+import { Stack } from "@mantine/core";
 import { Users } from "lucide-react";
 import type { Metadata } from "next";
 import { Suspense } from "react";
 import { OutOfScopeNotice } from "@/components/feedback/OutOfScopeNotice";
-import { SectionSkeleton } from "@/components/feedback/SectionSkeleton";
+import { SectionLoader } from "@/components/feedback/SectionLoader";
 import { Card } from "@/components/ui/Card";
 import { EmptyState } from "@/components/ui/EmptyState";
 import { PageHeader } from "@/components/ui/PageHeader";
+import { RouteDrawer } from "@/components/ui/RouteDrawer";
 import { routes } from "@/config/site";
 import { ProductUsersSection } from "@/features/customers/components/ProductUsersSection";
 import { UserPeekPanel } from "@/features/customers/components/UserPeekPanel";
 import { UserSearchForm } from "@/features/customers/components/UserSearchForm";
+import { supportsActions } from "@/features/customers/server/action-access";
 import { QuantalogUsersSection, type QlUserFilters } from "@/features/quantalog/components/QuantalogUsersSection";
 import { QL_USER_AUDIENCES, QL_USER_ROLES } from "@/features/quantalog/types";
 import { hrefWith, param, type SearchParams } from "@/lib/search-params";
 import { requirePermission } from "@/server/auth/current-admin";
-import { QUANTALOG_KEY } from "@/server/connectors/quantalog-admin";
+import { PEXLORA_KEY, QUANTALOG_KEY } from "@/server/connectors/product-admin";
+import { PexloraUsersSection } from "@/features/pexlora/components/PexloraUsersSection";
 import { currentScope, productsFor, withinScope } from "@/server/products/scope";
 
 export const metadata: Metadata = { title: "Users" };
@@ -55,9 +58,11 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
       shown.map((product) => {
         const selectedId = peekProduct?.key === product.key ? peekId : undefined;
         return (
-          <Suspense key={`${product.key}:${JSON.stringify(filters)}:${cursor ?? ""}`} fallback={<SectionSkeleton title={product.name} />}>
+          <Suspense key={`${product.key}:${JSON.stringify(filters)}:${cursor ?? ""}`} fallback={<SectionLoader title={product.name} />}>
             {product.key === QUANTALOG_KEY ? (
               <QuantalogUsersSection product={product} admin={admin} filters={filters} paged={paged} selectedId={selectedId} />
+            ) : product.key === PEXLORA_KEY && supportsActions(product) ? (
+              <PexloraUsersSection product={product} admin={admin} query={query} page={filters.page} paged={paged} selectedId={selectedId} />
             ) : (
               <ProductUsersSection product={product} admin={admin} query={query} cursor={cursor} paged={paged} selectedId={selectedId} />
             )}
@@ -68,21 +73,15 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
 
   return (
     <Stack gap="lg">
-      <PageHeader title="Users" description="People with accounts in each product. Accounts with the same verified email are linked automatically." />
+      <PageHeader refreshable title="Users" description="People with accounts in each product. Accounts with the same verified email are linked automatically." />
       <UserSearchForm query={query} />
-      {peekProduct && peekId ? (
-        <Grid gap="lg">
-          <GridCol span={{ base: 12, xl: 8 }}>
-            <Stack gap="lg">{list}</Stack>
-          </GridCol>
-          <GridCol span={{ base: 12, xl: 4 }}>
-            <Suspense key={`${peekProduct.key}:${peekId}`} fallback={<SectionSkeleton title="Person details" />}>
-              <UserPeekPanel product={peekProduct} admin={admin} userId={peekId} productNames={productNames} closeHref={closeHref} />
-            </Suspense>
-          </GridCol>
-        </Grid>
-      ) : (
-        list
+      {list}
+      {peekProduct && peekId && (
+        <RouteDrawer closeHref={closeHref}>
+          <Suspense key={`${peekProduct.key}:${peekId}`} fallback={<SectionLoader title="Person details" />}>
+            <UserPeekPanel product={peekProduct} admin={admin} userId={peekId} productNames={productNames} closeHref={closeHref} />
+          </Suspense>
+        </RouteDrawer>
       )}
     </Stack>
   );

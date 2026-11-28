@@ -9,7 +9,7 @@ import { Stat, StatGroup } from "@/components/ui/Stat";
 import { Table, TBody, Td, Th, THead, Tr } from "@/components/ui/Table";
 import { DbConnectionFields } from "@/features/quantalog/components/DbConnectionFields";
 import { QuantalogPage } from "@/features/quantalog/components/QuantalogPage";
-import { UsageBar } from "@/features/quantalog/components/UsageBar";
+import { UsageBar } from "@/components/ui/UsageBar";
 import { addDbConnectionAction, removeDbConnectionAction } from "@/features/quantalog/server/actions";
 import { loadDbConnections, loadDbStats } from "@/features/quantalog/server/queries";
 import { formatBytes, formatCount, formatDate } from "@/lib/format";

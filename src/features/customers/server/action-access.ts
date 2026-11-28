@@ -1,21 +1,24 @@
 import "server-only";
 import type { UserActionsAllowed } from "@/features/customers/components/UserActionDialogs";
 import type { CurrentAdmin } from "@/server/auth/current-admin";
-import { QUANTALOG_KEY } from "@/server/connectors/quantalog-admin";
+import { QUANTALOG_KEY } from "@/server/connectors/product-admin";
 import type { ProductView } from "@/server/products/products.service";
 import { can } from "@/server/rbac/access";
 
-function supportsActions(product: ProductView) {
+export function supportsActions(product: ProductView) {
   return product.capabilities.includes("user-actions");
 }
 
 export function userActionsAllowed(admin: CurrentAdmin, product: ProductView): UserActionsAllowed {
+  const quantalog = product.key === QUANTALOG_KEY;
+  const allowed = (permission: Parameters<typeof can>[1]) => can(admin.access, permission, product.key);
   return {
     live: supportsActions(product),
-    security: can(admin.access, "users:suspend", product.key),
-    roles: can(admin.access, "users:roles", product.key),
-    remove: can(admin.access, "users:delete", product.key),
-    impersonate: can(admin.access, "users:impersonate", product.key),
+    suspend: allowed("users:suspend"),
+    signInResets: quantalog && allowed("users:suspend"),
+    roles: quantalog && allowed("users:roles"),
+    remove: allowed("users:delete"),
+    impersonate: quantalog && allowed("users:impersonate"),
   };
 }
 

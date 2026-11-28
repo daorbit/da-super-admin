@@ -32,15 +32,19 @@ export function UserActionsMenu({ productKey, user, allowed, fullWidth = false }
           </Button>
         </Menu.Target>
         <Menu.Dropdown>
-          {allowed.security && (
+          {(allowed.signInResets || allowed.suspend) && <Menu.Label>Sign-in</Menu.Label>}
+          {allowed.signInResets && (
             <>
-              <Menu.Label>Sign-in</Menu.Label>
               <Menu.Item leftSection={<KeyRound size={15} />} onClick={() => setDialog("twoFactor")}>
                 Turn off two-step sign-in
               </Menu.Item>
               <Menu.Item leftSection={<LockOpen size={15} />} onClick={() => setDialog("screenLock")}>
                 Reset screen lock and PIN
               </Menu.Item>
+            </>
+          )}
+          {allowed.suspend && (
+            <>
               <Menu.Item
                 color={suspended ? undefined : "red"}
                 leftSection={suspended ? <CircleCheck size={15} /> : <Ban size={15} />}

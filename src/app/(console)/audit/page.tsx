@@ -13,19 +13,19 @@ import { VerifyChainButton } from "@/features/audit/components/VerifyChainButton
 import { olderPageHref, readAuditFilters } from "@/features/audit/filters";
 import { listAuditEvents } from "@/server/audit/queries";
 import { requirePermission } from "@/server/auth/current-admin";
-import { listProducts } from "@/server/products/products.service";
+import { cachedProducts } from "@/server/products/cached";
 
 export const metadata: Metadata = { title: "Audit Log" };
 
 export default async function AuditPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
   await requirePermission("audit:read");
-  const [params, products] = await Promise.all([searchParams, listProducts()]);
+  const [params, products] = await Promise.all([searchParams, cachedProducts()]);
   const filters = readAuditFilters(params, products.map((product) => product.key));
   const { rows, nextBefore } = await listAuditEvents(filters);
 
   return (
     <Stack gap="lg">
-      <PageHeader
+      <PageHeader refreshable
         title="Audit log"
         description="Every action in this console, in order. Entries are chained, so any edit or deletion is detectable."
         actions={<VerifyChainButton />}

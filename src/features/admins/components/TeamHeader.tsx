@@ -10,7 +10,7 @@ export type TeamTab = "admins" | "roles" | "invites";
 export function TeamHeader({ active, team, canManage }: { active: TeamTab; team: TeamData; canManage: boolean }) {
   return (
     <Stack gap="md">
-      <PageHeader
+      <PageHeader refreshable
         title="Team and access"
         description="Who can use this console, what each role allows, and for which products."
         actions={canManage && <InviteAdminDialog roles={team.grantableRoles} products={team.products} />}

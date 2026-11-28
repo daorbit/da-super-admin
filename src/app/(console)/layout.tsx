@@ -4,14 +4,13 @@ import { navFor } from "@/config/navigation";
 import { StepUpProvider } from "@/features/auth/components/StepUpProvider";
 import { requireCurrentAdmin } from "@/server/auth/current-admin";
 import { can, heldPermissions } from "@/server/rbac/access";
-import { listProducts } from "@/server/products/products.service";
+import { cachedProducts } from "@/server/products/cached";
 import { currentScope } from "@/server/products/scope";
 
 export default async function ConsoleLayout({ children }: { children: ReactNode }) {
-  const admin = await requireCurrentAdmin();
+  const [admin, all] = await Promise.all([requireCurrentAdmin(), cachedProducts()]);
   const held = heldPermissions(admin.access);
-
-  const [all, scope] = await Promise.all([listProducts(), currentScope(admin)]);
+  const scope = await currentScope(admin);
   const sections = navFor(scope?.key ?? null)
     .map((section) => ({
       ...section,

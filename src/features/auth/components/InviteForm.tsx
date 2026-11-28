@@ -3,6 +3,7 @@
 import { Group, Image, PasswordInput, Stack, Text, TextInput } from "@mantine/core";
 import { useActionState, type ReactNode } from "react";
 import { SubmitButton } from "@/components/ui/SubmitButton";
+import { PASSWORD_HINT } from "@/config/site";
 import classes from "@/features/auth/components/auth.module.css";
 import { CodeField } from "@/features/auth/components/CodeField";
 import { FormError } from "@/features/auth/components/FormError";
@@ -45,7 +46,7 @@ export function InviteForm({ token, email, qrDataUrl, secret }: InviteFormProps)
       <Stack gap="md">
         <Section number={1} title="Your account" description={`You're joining as ${email}.`}>
           <TextInput label="Your name" name="name" autoComplete="name" required autoFocus error={errors.name} />
-          <PasswordInput label="Password" description="At least 12 characters." name="password" autoComplete="new-password" required error={errors.password} />
+          <PasswordInput label="Password" description={PASSWORD_HINT} name="password" autoComplete="new-password" required error={errors.password} />
           <PasswordInput label="Confirm password" name="confirm" autoComplete="new-password" required error={errors.confirm} />
         </Section>
 

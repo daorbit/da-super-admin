@@ -1,0 +1,23 @@
+import type { PxCounts } from "@/features/pexlora/types";
+
+export const PX_ROLE_OPTIONS = [
+  { value: "user", label: "User" },
+  { value: "super_admin", label: "Super admin" },
+];
+
+export const pexloraCopy = {
+  usageTitle: "Usage today",
+  usageDescription: "Counts reset every day at midnight UTC.",
+  usageReset: (email: string) => `${email} gets their full daily allowance back straight away.`,
+  limitsTitle: "Daily limits",
+  limitsDescription: (free: PxCounts, pro: PxCounts) =>
+    `Leave a field empty to use the default: ${free.files} files and ${free.ai} Orbit AI requests a day, or ${pro.files} and ${pro.ai} while Pro is active. Custom limits override Pro.`,
+  roleTitle: "Role",
+  roleDescription: "Super admins can open Pexlora's own admin area, have no daily limits and can manage every user.",
+  ownerLocked: "The owner's role is fixed.",
+  planTitle: "Plan & purchases",
+  planDescription: "Pro status, the perks it unlocks, and every Razorpay order this user created.",
+  deleteTitle: "Delete account",
+  deleteDescription: "Permanently deletes this account and its usage counters. This can't be undone.",
+  deleteLocked: "The owner and super admins can't be deleted.",
+};

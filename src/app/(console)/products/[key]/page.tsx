@@ -17,7 +17,7 @@ import { changeProductStatus, saveProductSettings, testProductConnection } from 
 import { hrefWith, param, type SearchParams } from "@/lib/search-params";
 import { listAuditEvents } from "@/server/audit/queries";
 import { requirePermission } from "@/server/auth/current-admin";
-import { listProducts } from "@/server/products/products.service";
+import { cachedProducts } from "@/server/products/cached";
 import { can } from "@/server/rbac/access";
 
 export const metadata: Metadata = { title: "Product" };
@@ -34,7 +34,7 @@ type ProductPageProps = { params: Promise<{ key: string }>; searchParams: Promis
 export default async function ProductPage({ params, searchParams }: ProductPageProps) {
   const [{ key }, query] = await Promise.all([params, searchParams]);
   const admin = await requirePermission("products:read", key);
-  const products = await listProducts();
+  const products = await cachedProducts();
   const product = products.find((entry) => entry.key === key);
   if (!product) notFound();
 

@@ -48,7 +48,7 @@ export function QuantalogUsersTable({ productKey, users, selectedId, allowed, li
                   <UserAvatar src={user.avatarUrl} name={user.name || user.email} size={36} />
                   <div>
                     <Group gap={6} wrap="nowrap">
-                      <TextLink href={links.view} size="sm" fw={600} c="var(--mantine-color-text)">
+                      <TextLink href={links.view} scroll={false} size="sm" fw={600} c="var(--mantine-color-text)">
                         {user.name || user.email}
                       </TextLink>
                       {user.status === "suspended" && <Badge tone="danger">Suspended</Badge>}

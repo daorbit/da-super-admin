@@ -38,7 +38,7 @@ export function UsersTable({ users, hrefFor, selectedId, renderActions }: UsersT
                   <UserAvatar src={user.avatarUrl} name={user.name || user.email} size={32} />
                   <div>
                     <Group gap={6} wrap="nowrap">
-                      <TextLink href={hrefFor(user)} size="sm" fw={600} c="var(--mantine-color-text)" aria-current={selected ? "true" : undefined}>
+                      <TextLink href={hrefFor(user)} scroll={false} size="sm" fw={600} c="var(--mantine-color-text)" aria-current={selected ? "true" : undefined}>
                         {user.name || user.email}
                       </TextLink>
                       {user.role !== "user" && <Badge tone="accent">{user.role === "super_admin" ? "Super admin" : "Admin"}</Badge>}

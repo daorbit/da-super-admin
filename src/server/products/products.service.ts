@@ -53,6 +53,7 @@ function toView(row: ProductRow): ProductView {
 
 export async function seedProducts() {
   await connectToDatabase();
+  await Product.deleteMany({ key: { $nin: PRODUCT_SEEDS.map((seed) => seed.key) } });
   await Promise.all(
     PRODUCT_SEEDS.map((seed) =>
       Product.updateOne(
@@ -70,6 +71,11 @@ export async function seedProducts() {
         },
         { upsert: true },
       ),
+    ),
+  );
+  await Promise.all(
+    PRODUCT_SEEDS.filter((seed) => seed.baseUrl).map((seed) =>
+      Product.updateOne({ key: seed.key, baseUrl: { $in: ["", null] } }, { $set: { baseUrl: seed.baseUrl } }),
     ),
   );
 }

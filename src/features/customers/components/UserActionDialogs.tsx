@@ -12,7 +12,7 @@ import {
   resetTwoFactorAction,
 } from "@/features/customers/server/user-actions";
 
-export type UserActionsAllowed = { live: boolean; security: boolean; roles: boolean; remove: boolean; impersonate: boolean };
+export type UserActionsAllowed = { live: boolean; suspend: boolean; signInResets: boolean; roles: boolean; remove: boolean; impersonate: boolean };
 
 export type ActionUser = { id: string; email: string; role: string; status: string; audience?: string };
 
@@ -23,7 +23,7 @@ export function userFlags(user: ActionUser) {
 }
 
 export function hasAnyAction(allowed: UserActionsAllowed) {
-  return allowed.live && (allowed.security || allowed.roles || allowed.remove || allowed.impersonate);
+  return allowed.live && (allowed.suspend || allowed.signInResets || allowed.roles || allowed.remove || allowed.impersonate);
 }
 
 const ROLE_OPTIONS = [
@@ -42,9 +42,12 @@ type UserActionDialogsProps = {
   dialog: UserDialogKey | null;
   onClose: () => void;
   onDeleted?: () => void;
+  deleteDescription?: string;
 };
 
-export function UserActionDialogs({ productKey, user, dialog, onClose, onDeleted }: UserActionDialogsProps) {
+const DEFAULT_DELETE_DESCRIPTION = "The account and every workspace it owns are deleted, including their DA Forms and Invoicing data. This can't be undone.";
+
+export function UserActionDialogs({ productKey, user, dialog, onClose, onDeleted, deleteDescription = DEFAULT_DELETE_DESCRIPTION }: UserActionDialogsProps) {
   const values = { productKey, userId: user.id, label: user.email };
   const { suspended } = userFlags(user);
 
@@ -113,7 +116,7 @@ export function UserActionDialogs({ productKey, user, dialog, onClose, onDeleted
         action={deleteUserAction}
         values={values}
         title="Delete this account?"
-        description="The account and every workspace it owns are deleted, including their DA Forms and Invoicing data. This can't be undone."
+        description={deleteDescription}
         confirmLabel="Delete Account"
         confirmText={user.email}
         danger

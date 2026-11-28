@@ -1,7 +1,10 @@
 import { Box, Group, Text, Title } from "@mantine/core";
 import type { ReactNode } from "react";
+import { RefreshButton } from "@/components/ui/RefreshButton";
 
-export function PageHeader({ title, description, actions }: { title: string; description?: ReactNode; actions?: ReactNode }) {
+type PageHeaderProps = { title: string; description?: ReactNode; actions?: ReactNode; refreshable?: boolean };
+
+export function PageHeader({ title, description, actions, refreshable = false }: PageHeaderProps) {
   return (
     <Group justify="space-between" align="flex-end" gap="md" wrap="wrap">
       <Box miw={0}>
@@ -12,7 +15,12 @@ export function PageHeader({ title, description, actions }: { title: string; des
           </Text>
         )}
       </Box>
-      {actions && <Group gap="xs">{actions}</Group>}
+      {(actions || refreshable) && (
+        <Group gap="xs">
+          {actions}
+          {refreshable && <RefreshButton />}
+        </Group>
+      )}
     </Group>
   );
 }

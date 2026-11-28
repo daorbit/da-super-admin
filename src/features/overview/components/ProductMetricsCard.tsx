@@ -1,9 +1,10 @@
 import type { MetricsSummary } from "@da-orbit/platform-connector";
-import { Group, SimpleGrid, Skeleton, Text } from "@mantine/core";
+import { Group, Loader, SimpleGrid, Text } from "@mantine/core";
 import { ArrowUpRight } from "lucide-react";
 import { ButtonLink } from "@/components/ui/ButtonLink";
 import { Card, CardHeader } from "@/components/ui/Card";
 import { ProductMark } from "@/components/ui/ProductMark";
+import uiClasses from "@/components/ui/ui.module.css";
 import { routes } from "@/config/site";
 import { ProductStatusBadge } from "@/features/products/components/ProductStatusBadge";
 import { metricsFor } from "@/features/overview/server/metrics";
@@ -72,18 +73,13 @@ export async function ProductMetricsCard({ product, admin, range }: ProductMetri
   );
 }
 
-export function ProductMetricsSkeleton({ product }: { product: ProductView }) {
+export function ProductMetricsLoading({ product }: { product: ProductView }) {
   return (
-    <Card aria-busy>
+    <Card aria-busy aria-label={`Loading ${product.name}`}>
       <Header product={product} />
-      <SimpleGrid cols={{ base: 2, sm: 3 }} spacing="md" p="md">
-        {Array.from({ length: 6 }, (_, index) => (
-          <div key={index}>
-            <Skeleton height={10} width="60%" />
-            <Skeleton height={18} width="80%" mt={6} />
-          </div>
-        ))}
-      </SimpleGrid>
+      <div className={uiClasses.sectionLoader}>
+        <Loader size="sm" />
+      </div>
     </Card>
   );
 }

@@ -10,7 +10,7 @@ type QuantalogPageProps = { title: string; description: string; actions?: ReactN
 export function QuantalogPage({ title, description, actions, error, children }: QuantalogPageProps) {
   return (
     <Stack gap="lg">
-      <PageHeader title={title} description={description} actions={!error && actions} />
+      <PageHeader refreshable title={title} description={description} actions={!error && actions} />
       {error ? (
         <Card>
           <ConnectorNotice productName="Quantalog" productKey={QUANTALOG_KEY} message={error} />

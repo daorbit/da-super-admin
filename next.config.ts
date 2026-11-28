@@ -5,6 +5,9 @@ const nextConfig: NextConfig = {
   poweredByHeader: false,
   transpilePackages: ["@da-orbit/platform-connector"],
   serverExternalPackages: ["mongoose"],
+  experimental: {
+    staleTimes: { dynamic: 120, static: 300 },
+  },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

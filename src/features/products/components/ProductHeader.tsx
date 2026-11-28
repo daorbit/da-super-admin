@@ -2,6 +2,7 @@ import { Box, Group, Stack, Text, Title } from "@mantine/core";
 import { Users } from "lucide-react";
 import { ScopeButton } from "@/components/data/ScopeButton";
 import { ProductMark } from "@/components/ui/ProductMark";
+import { RefreshButton } from "@/components/ui/RefreshButton";
 import { routes } from "@/config/site";
 import { CheckConnectionButton } from "@/features/products/components/CheckConnectionButton";
 import { ProductStatusBadge } from "@/features/products/components/ProductStatusBadge";
@@ -35,6 +36,7 @@ export function ProductHeader({ product, checkAction }: ProductHeaderProps) {
             </ScopeButton>
           )}
           <CheckConnectionButton action={checkAction} />
+          <RefreshButton />
         </Group>
       </Box>
     </Group>

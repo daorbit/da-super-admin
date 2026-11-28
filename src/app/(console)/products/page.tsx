@@ -7,14 +7,14 @@ import { PageHeader } from "@/components/ui/PageHeader";
 import { ProductsTable } from "@/features/products/components/ProductsTable";
 import { requirePermission } from "@/server/auth/current-admin";
 import { can } from "@/server/rbac/access";
-import { listProducts } from "@/server/products/products.service";
+import { cachedProducts } from "@/server/products/cached";
 import { currentScope, withinScope } from "@/server/products/scope";
 
 export const metadata: Metadata = { title: "Products" };
 
 export default async function ProductsPage() {
   const admin = await requirePermission("products:read");
-  const [all, scope] = await Promise.all([listProducts(), currentScope(admin)]);
+  const [all, scope] = await Promise.all([cachedProducts(), currentScope(admin)]);
   const products = withinScope(
     all.filter((product) => can(admin.access, "products:read", product.key)),
     scope,
@@ -23,12 +23,12 @@ export default async function ProductsPage() {
 
   return (
     <Stack gap="lg">
-      <PageHeader title="Products" description="Every DA Orbit product this console manages." />
+      <PageHeader refreshable title="Products" description="Every DA Orbit product this console manages." />
       <Card>
         {products.length ? (
           <ProductsTable products={products} names={names} />
         ) : (
-          <EmptyState icon={Boxes} title="No products yet" description="Run npm run db:seed to register Quantalog, Pexlora, DA Forms and Invoicing." />
+          <EmptyState icon={Boxes} title="No products yet" description="Run npm run db:seed to register Quantalog and Pexlora." />
         )}
       </Card>
     </Stack>

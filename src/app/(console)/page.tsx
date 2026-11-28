@@ -8,9 +8,9 @@ import { EmptyState } from "@/components/ui/EmptyState";
 import { PageHeader } from "@/components/ui/PageHeader";
 import { routes } from "@/config/site";
 import { AuditList } from "@/features/audit/components/AuditList";
-import { PlatformTotalsRow, PlatformTotalsSkeleton } from "@/features/overview/components/PlatformTotalsRow";
+import { PlatformTotalsRow, PlatformTotalsLoading } from "@/features/overview/components/PlatformTotalsRow";
 import { ProductAlerts } from "@/features/overview/components/ProductAlerts";
-import { ProductMetricsCard, ProductMetricsSkeleton } from "@/features/overview/components/ProductMetricsCard";
+import { ProductMetricsCard, ProductMetricsLoading } from "@/features/overview/components/ProductMetricsCard";
 import { ProductTiles } from "@/features/overview/components/ProductTiles";
 import { loadOverview } from "@/features/overview/server/queries";
 import { metricProducts, OVERVIEW_DAYS, overviewRange } from "@/features/overview/server/metrics";
@@ -35,7 +35,7 @@ export default async function OverviewPage() {
 
   return (
     <Stack gap="xl">
-      <PageHeader
+      <PageHeader refreshable
         title="Overview"
         description={`${scope ? scope.name : "Every product you can see"}, last ${OVERVIEW_DAYS} days. Figures refresh every few minutes.`}
       />
@@ -43,7 +43,7 @@ export default async function OverviewPage() {
       <ProductAlerts products={visible} />
 
       {hasTotals && (
-        <Suspense fallback={<PlatformTotalsSkeleton />}>
+        <Suspense fallback={<PlatformTotalsLoading />}>
           <PlatformTotalsRow products={measured} admin={admin} range={range} />
         </Suspense>
       )}
@@ -52,7 +52,7 @@ export default async function OverviewPage() {
         <Title order={2}>{scope ? "Product" : "Products"}</Title>
         <SimpleGrid cols={{ base: 1, md: scope ? 1 : 2 }} spacing="md">
           {measured.map((product) => (
-            <Suspense key={product.key} fallback={<ProductMetricsSkeleton product={product} />}>
+            <Suspense key={product.key} fallback={<ProductMetricsLoading product={product} />}>
               <ProductMetricsCard product={product} admin={admin} range={range} />
             </Suspense>
           ))}

@@ -17,7 +17,7 @@ export default async function SettingsPage() {
 
   return (
     <Stack gap="lg">
-      <PageHeader title="Security" description={`Signed in as ${admin.email}.`} />
+      <PageHeader refreshable title="Security" description={`Signed in as ${admin.email}.`} />
       <StatGroup label="Account security">
         <Stat label="Two-step sign-in" value="On" detail="Required for every administrator" />
         <Stat label="Signed-in devices" value={sessions.length} detail="Including this one" />

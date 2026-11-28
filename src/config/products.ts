@@ -1,7 +1,7 @@
 import type { KnownProductKey } from "@da-orbit/platform-connector";
 import type { MantineColor } from "@mantine/core";
 
-export const PRODUCT_CAPABILITIES = ["users", "user-actions", "billing", "payments", "metrics", "config", "health"] as const;
+export const PRODUCT_CAPABILITIES = ["users", "user-actions", "reviews", "billing", "payments", "metrics", "config", "health"] as const;
 export type ProductCapability = (typeof PRODUCT_CAPABILITIES)[number];
 
 export const PRODUCT_STATUSES = ["active", "disabled", "maintenance"] as const;
@@ -36,35 +36,16 @@ export const PRODUCT_SEEDS: ProductSeed[] = [
     name: "Pexlora",
     description: "Image processing and conversion tools with one-time Pro passes.",
     kind: "standalone",
-    baseUrl: "",
-    plannedCapabilities: ["users", "billing", "payments", "metrics", "config", "health"],
+    baseUrl: "https://pexlora.daorbit.in",
+    plannedCapabilities: ["users", "user-actions", "reviews", "billing", "payments", "metrics", "config", "health"],
     sortOrder: 1,
-  },
-  {
-    key: "da-forms",
-    name: "DA Forms",
-    description: "Forms and lead capture, hosted inside Quantalog workspaces.",
-    kind: "hosted",
-    hostProductKey: "quantalog",
-    baseUrl: "https://forms.daorbit.in",
-    plannedCapabilities: ["metrics", "health"],
-    sortOrder: 2,
-  },
-  {
-    key: "invoicing",
-    name: "Invoicing",
-    description: "Quotations and invoices, a Quantalog app.",
-    kind: "hosted",
-    hostProductKey: "quantalog",
-    baseUrl: "https://invoicing.daorbit.in",
-    plannedCapabilities: ["metrics", "health"],
-    sortOrder: 3,
   },
 ];
 
 export const CAPABILITY_LABELS: Record<ProductCapability, string> = {
   users: "Users",
   "user-actions": "User actions",
+  reviews: "Reviews",
   billing: "Billing",
   payments: "Payments",
   metrics: "Metrics",
@@ -75,8 +56,6 @@ export const CAPABILITY_LABELS: Record<ProductCapability, string> = {
 const PRODUCT_COLORS: Record<string, MantineColor> = {
   quantalog: "indigo",
   pexlora: "green",
-  "da-forms": "orange",
-  invoicing: "violet",
 };
 
 export function productColor(key: string): MantineColor {
@@ -86,7 +65,6 @@ export function productColor(key: string): MantineColor {
 const PRODUCT_LOGOS: Record<string, string> = {
   quantalog: "/products/quantalog.png",
   pexlora: "/products/pexlora.png",
-  invoicing: "/products/invoicing.png",
 };
 
 export function productLogo(key: string): string | null {

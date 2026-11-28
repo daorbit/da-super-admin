@@ -1,7 +1,5 @@
 "use server";
 
-import type { PlatformPermission } from "@da-orbit/platform-connector";
-import { revalidatePath } from "next/cache";
 import type { z } from "zod";
 import { routes } from "@/config/site";
 import {
@@ -20,57 +18,16 @@ import {
   referralSettingsSchema,
 } from "@/features/quantalog/schemas";
 import type { QlSendResult } from "@/features/quantalog/types";
-import { fail, ok, type ActionState } from "@/lib/action-state";
-import { invalid } from "@/lib/validation";
-import { actorOf, guarded } from "@/server/actions/guarded";
-import type { AuditAction } from "@/server/audit/actions";
-import { recordAudit } from "@/server/audit/record";
-import type { ConnectorMethod } from "@/server/connectors/client";
-import { QUANTALOG_KEY, quantalogAdmin } from "@/server/connectors/quantalog-admin";
+import { fail, type ActionState } from "@/lib/action-state";
+import { parseForm, runProductMutation, type ProductMutation } from "@/server/actions/product-mutation";
+import { QUANTALOG_KEY } from "@/server/connectors/product-admin";
 
-type Mutation = {
-  permission: PlatformPermission;
-  stepUp?: boolean;
-  audit: AuditAction;
-  target: { kind: string; id: string; label?: string };
-  after?: unknown;
-  method: ConnectorMethod;
-  path: string;
-  body?: Record<string, unknown>;
-  page: string;
-  success: string | ((data: unknown) => string);
-  data?: (data: unknown) => Record<string, string>;
-};
-
-async function mutate(spec: Mutation): Promise<ActionState> {
-  return guarded({ permission: spec.permission, product: QUANTALOG_KEY, stepUp: spec.stepUp }, async ({ admin, context }) => {
-    const result = await quantalogAdmin<unknown>(admin, { scope: spec.permission, method: spec.method, path: spec.path, body: spec.body, timeoutMs: 30_000 });
-    await recordAudit({
-      actor: actorOf(admin),
-      action: spec.audit,
-      product: QUANTALOG_KEY,
-      target: spec.target,
-      after: spec.after,
-      outcome: result.ok ? "ok" : "failed",
-      reason: result.ok ? undefined : result.message,
-      context,
-    });
-    if (!result.ok) return fail(result.message);
-    revalidatePath(spec.page);
-    return ok(typeof spec.success === "function" ? spec.success(result.data) : spec.success, spec.data?.(result.data));
-  });
+function mutate(spec: Omit<ProductMutation, "productKey">) {
+  return runProductMutation({ ...spec, productKey: QUANTALOG_KEY });
 }
 
-function parse<S extends z.ZodType>(schema: S, formData: FormData): { ok: true; data: z.infer<S> } | { ok: false; state: ActionState } {
-  const raw: Record<string, unknown> = Object.fromEntries(formData);
-  if (formData.has("components"))
-    raw.components = formData
-      .getAll("components")
-      .flatMap((value) => String(value).split(","))
-      .map((value) => value.trim())
-      .filter(Boolean);
-  const parsed = schema.safeParse(raw);
-  return parsed.success ? { ok: true, data: parsed.data } : { ok: false, state: invalid(parsed.error) };
+function parse<S extends z.ZodType>(schema: S, formData: FormData) {
+  return parseForm(schema, formData, ["components"]);
 }
 
 const page = routes.quantalog;

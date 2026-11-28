@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { Stat, StatGroup } from "@/components/ui/Stat";
 import { OpsAlertFields } from "@/features/quantalog/components/OpsAlertFields";
 import { QuantalogPage } from "@/features/quantalog/components/QuantalogPage";
-import { SettingsForm } from "@/features/quantalog/components/SettingsForm";
+import { SettingsForm } from "@/components/forms/SettingsForm";
 import { TestAlertButton } from "@/features/quantalog/components/TestAlertButton";
 import { saveOpsAlertsAction } from "@/features/quantalog/server/actions";
 import { loadOpsAlerts } from "@/features/quantalog/server/queries";

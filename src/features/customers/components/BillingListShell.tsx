@@ -42,7 +42,7 @@ export function BillingListShell<T>({ title, description, what, path, scope, sec
 
   return (
     <Stack gap="lg">
-      <PageHeader title={title} description={description} />
+      <PageHeader refreshable title={title} description={description} />
       <Group gap="sm">
         <SegmentLinks label="Status" active={status ?? ALL_STATUSES} segments={statusSegments(path, statuses, {})} />
       </Group>

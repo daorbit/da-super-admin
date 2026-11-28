@@ -4,6 +4,7 @@ import { PasswordInput, Stack } from "@mantine/core";
 import { useRef } from "react";
 import { Card, CardBody, CardFooter, CardHeader } from "@/components/ui/Card";
 import { SubmitButton } from "@/components/ui/SubmitButton";
+import { PASSWORD_HINT } from "@/config/site";
 import { changePassword } from "@/features/auth/server/account-actions";
 import { useAdminAction } from "@/hooks/useAdminAction";
 import { fieldError } from "@/lib/action-state";
@@ -21,7 +22,7 @@ export function ChangePasswordForm() {
             <PasswordInput label="Current password" name="current" autoComplete="current-password" required error={fieldError(state, "current")} />
             <PasswordInput
               label="New password"
-              description="At least 12 characters."
+              description={PASSWORD_HINT}
               name="password"
               autoComplete="new-password"
               required

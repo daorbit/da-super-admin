@@ -30,6 +30,7 @@ export const PERMISSION_INFO: Record<PlatformPermission, PermissionInfo> = {
   "users:impersonate": { label: "Sign in as a user", group: "Users", scoped: true, sensitive: true },
   "users:link": { label: "Link and unlink accounts", group: "Users", scoped: true },
   "users:email": { label: "Email users", group: "Users", scoped: true, sensitive: true },
+  "reviews:moderate": { label: "Publish, hide and delete reviews", group: "Users", scoped: true },
   "plans:read": { label: "View plans and prices", group: "Plans", scoped: true },
   "plans:edit": { label: "Edit plan drafts", group: "Plans", scoped: true },
   "plans:publish": { label: "Publish plans and prices", group: "Plans", scoped: true, sensitive: true },

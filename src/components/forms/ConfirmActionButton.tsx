@@ -17,6 +17,8 @@ type ConfirmActionButtonProps = {
   description: ReactNode;
   confirmLabel: string;
   danger?: boolean;
+  confirmText?: string;
+  onSuccess?: () => void;
   variant?: ButtonProps["variant"];
   size?: ButtonProps["size"];
   children?: ReactNode;
@@ -32,6 +34,8 @@ export function ConfirmActionButton({
   description,
   confirmLabel,
   danger = false,
+  confirmText,
+  onSuccess,
   variant = "default",
   size = "xs",
   children,
@@ -60,6 +64,8 @@ export function ConfirmActionButton({
         description={description}
         confirmLabel={confirmLabel}
         danger={danger}
+        confirmText={confirmText}
+        onSuccess={onSuccess}
       >
         {children}
       </ActionDialog>

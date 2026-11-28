@@ -23,15 +23,13 @@ export const getCurrentAdmin = cache(async (): Promise<CurrentAdmin | null> => {
   const claims = await readSessionCookie();
   if (!claims) return null;
 
-  const session = await findLiveSession(claims.jti);
-  if (!session || String(session.adminId) !== claims.adminId) return null;
-
   await connectToDatabase();
-  const [admin, access] = await Promise.all([
+  const [session, admin, access] = await Promise.all([
+    findLiveSession(claims.jti),
     Admin.findOne({ _id: claims.adminId, status: "active" }).select("email name").lean(),
     loadAccess(claims.adminId),
   ]);
-  if (!admin) return null;
+  if (!session || String(session.adminId) !== claims.adminId || !admin) return null;
 
   return {
     id: String(admin._id),

@@ -43,7 +43,7 @@ export async function UserPeekPanel({ product, admin, userId, closeHref, product
     <Card aria-label="Person details">
       <Group justify="space-between" align="flex-start" wrap="nowrap" px="md" pt="md" pb="sm" gap="sm">
         {load.ok ? <UserIdentity user={load.detail.user} product={product} compact /> : <Text fw={600}>Person details</Text>}
-        <IconLink href={closeHref} label="Close details" variant="subtle" color="gray">
+        <IconLink href={closeHref} scroll={false} label="Close details" variant="subtle" color="gray">
           <X size={16} />
         </IconLink>
       </Group>

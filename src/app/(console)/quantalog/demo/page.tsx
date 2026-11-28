@@ -3,7 +3,7 @@ import type { Metadata } from "next";
 import { Stat, StatGroup } from "@/components/ui/Stat";
 import { DemoLimitFields } from "@/features/quantalog/components/DemoLimitFields";
 import { QuantalogPage } from "@/features/quantalog/components/QuantalogPage";
-import { SettingsForm } from "@/features/quantalog/components/SettingsForm";
+import { SettingsForm } from "@/components/forms/SettingsForm";
 import { setDemoLimitAction } from "@/features/quantalog/server/actions";
 import { loadDemo } from "@/features/quantalog/server/queries";
 import { formatCount, formatDateTime } from "@/lib/format";

@@ -46,6 +46,10 @@ export const AUDIT_ACTIONS = {
   "quantalog.incident_created": "Posted a status page incident",
   "quantalog.incident_updated": "Updated a status page incident",
   "quantalog.incident_deleted": "Deleted a status page incident",
+  "pexlora.role_changed": "Changed a Pexlora user's role",
+  "pexlora.limits_changed": "Changed a Pexlora user's daily limits",
+  "pexlora.usage_reset": "Reset a Pexlora user's usage",
+  "pexlora.reviews_moderated": "Moderated Pexlora reviews",
   "system.seeded": "Seeded the platform",
   "access.denied": "Was refused an action",
 } as const;

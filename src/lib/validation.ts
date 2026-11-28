@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { PASSWORD_MIN_LENGTH } from "@/config/site";
 import { fail, type ActionState } from "@/lib/action-state";
 
 export const VALIDATION_MESSAGE = "Check the highlighted fields.";
@@ -15,7 +16,7 @@ export const emailField = z.string().trim().toLowerCase().email("Enter a valid e
 
 export const passwordField = z
   .string()
-  .min(12, "Use at least 12 characters.")
+  .min(PASSWORD_MIN_LENGTH, `Use at least ${PASSWORD_MIN_LENGTH} characters.`)
   .max(200, "Use at most 200 characters.");
 
 export const totpField = z

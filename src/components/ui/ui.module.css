@@ -131,3 +131,67 @@
   word-break: break-word;
   margin: 0;
 }
+
+.spin {
+  animation: spin 0.8s linear infinite;
+}
+
+@keyframes spin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+.brandLoader {
+  min-height: calc(100dvh - var(--app-shell-header-height, 60px) - 2 * var(--mantine-spacing-xl));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: var(--mantine-spacing-md);
+  animation: fadeIn 0.2s ease 0.15s both;
+}
+
+.brandLoaderMark {
+  position: relative;
+  width: 76px;
+  height: 76px;
+  display: grid;
+  place-items: center;
+}
+
+.brandLoaderRing {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 3px solid var(--mantine-color-default-border);
+  border-top-color: var(--mantine-primary-color-filled);
+  animation: spin 0.9s linear infinite;
+}
+
+.brandLoaderLogo {
+  border-radius: var(--mantine-radius-md);
+}
+
+.sectionLoader {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 140px;
+  animation: fadeIn 0.2s ease 0.15s both;
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .brandLoaderRing {
+    animation-duration: 2.4s;
+  }
+}

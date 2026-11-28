@@ -1,4 +1,4 @@
-import { Skeleton } from "@mantine/core";
+import { Loader } from "@mantine/core";
 import { Stat, StatGroup } from "@/components/ui/Stat";
 import { OVERVIEW_DAYS, platformTotals } from "@/features/overview/server/metrics";
 import { formatCount } from "@/lib/format";
@@ -24,11 +24,11 @@ export async function PlatformTotalsRow({ products, admin, range }: PlatformTota
 
 const LABELS = ["Registered users", "New users", "Paying customers", "Revenue"];
 
-export function PlatformTotalsSkeleton() {
+export function PlatformTotalsLoading() {
   return (
     <StatGroup label="Key numbers">
       {LABELS.map((label) => (
-        <Stat key={label} label={label} value={<Skeleton height={28} width="60%" />} />
+        <Stat key={label} label={label} value={<Loader size="sm" />} />
       ))}
     </StatGroup>
   );

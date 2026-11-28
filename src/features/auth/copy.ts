@@ -11,7 +11,7 @@ export const authCopy = {
   stepUpDone: "Identity confirmed.",
   sessionRevoked: "Device signed out.",
   heroTitle: "Run every DA Orbit product from one place.",
-  heroText: "Quantalog, Pexlora, DA Forms and Invoicing: people, plans, payments and health, without opening four dashboards.",
+  heroText: "Quantalog and Pexlora: people, plans, payments and health, without opening each dashboard.",
   restricted: "Restricted system. Every sign-in and action is recorded.",
   help: "Locked out or lost your authenticator? Ask another administrator to reset your access.",
 };
