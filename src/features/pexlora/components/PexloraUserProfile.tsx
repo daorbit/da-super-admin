@@ -6,7 +6,8 @@ import { RefreshButton } from "@/components/ui/RefreshButton";
 import { LinkedAccountsCard } from "@/features/customers/components/LinkedAccountsCard";
 import { userActionsAllowed } from "@/features/customers/server/action-access";
 import { loadUserDetail } from "@/features/customers/server/user-detail";
-import { PexloraDangerZone } from "@/features/pexlora/components/PexloraDangerZone";
+import { DangerZoneCard } from "@/features/customers/components/DangerZoneCard";
+import { pexloraCopy } from "@/features/pexlora/copy";
 import { PexloraLimitsForm } from "@/features/pexlora/components/PexloraLimitsForm";
 import { PexloraPlanCard } from "@/features/pexlora/components/PexloraPlanCard";
 import { PexloraRoleForm } from "@/features/pexlora/components/PexloraRoleForm";
@@ -50,7 +51,16 @@ export async function PexloraUserProfile({ product, admin, id, productNames }: P
           <Stack gap="lg">
             <PexloraRoleForm user={user} readOnly={!allowed.live || !extras.roles} />
             <LinkedAccountsCard accounts={detail.ok ? detail.linked : []} productNames={productNames} />
-            {showDanger && <PexloraDangerZone productKey={product.key} user={user} canSuspend={allowed.suspend} canDelete={allowed.remove} />}
+            {showDanger && (
+              <DangerZoneCard
+                productKey={product.key}
+                user={user}
+                lockedReason={user.owner || user.role === "super_admin" ? pexloraCopy.deleteLocked : null}
+                canSuspend={allowed.suspend}
+                canDelete={allowed.remove}
+                deleteDescription={pexloraCopy.deleteDescription}
+              />
+            )}
           </Stack>
         </GridCol>
       </Grid>

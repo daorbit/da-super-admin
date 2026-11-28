@@ -1,4 +1,5 @@
 export const customersCopy = {
+  deleteWithWorkspaces: "The account and every workspace it owns are deleted, including their DA Forms and Invoicing data. This can't be undone.",
   unsupported: "This product doesn't support that action yet. Check its connection after it's updated.",
   notFound: "That product isn't registered.",
   twoFactorReset: "Two-step sign-in turned off. They were emailed about it.",

@@ -196,7 +196,7 @@
 }
 
 .brandLoader {
-  min-height: calc(100dvh - var(--app-shell-header-height, 60px) - 2 * var(--mantine-spacing-xl));
+  min-height: calc(100dvh - 72px - 2 * var(--mantine-spacing-xl));
   display: flex;
   flex-direction: column;
   align-items: center;

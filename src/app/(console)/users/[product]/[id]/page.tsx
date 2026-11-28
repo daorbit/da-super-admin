@@ -19,7 +19,8 @@ import { WorkspacesTable } from "@/features/customers/components/WorkspacesTable
 import { paidTotals } from "@/features/customers/paid-total";
 import { loadUserDetail } from "@/features/customers/server/user-detail";
 import { PexloraUserProfile } from "@/features/pexlora/components/PexloraUserProfile";
-import { PEXLORA_KEY } from "@/server/connectors/product-admin";
+import { QuantalogUserProfile } from "@/features/quantalog/components/QuantalogUserProfile";
+import { PEXLORA_KEY, QUANTALOG_KEY } from "@/server/connectors/product-admin";
 import { formatDate, formatRelative } from "@/lib/format";
 import { formatTotals } from "@/lib/money";
 import { requirePermission } from "@/server/auth/current-admin";
@@ -45,6 +46,7 @@ export default async function UserPage({ params }: { params: Promise<{ product: 
   const productNames = Object.fromEntries(products.map((entry) => [entry.key, entry.name]));
 
   if (product.key === PEXLORA_KEY && supportsActions(product)) return <PexloraUserProfile product={product} admin={admin} id={id} productNames={productNames} />;
+  if (product.key === QUANTALOG_KEY) return <QuantalogUserProfile product={product} admin={admin} id={id} productNames={productNames} />;
 
   const load = await loadUserDetail(product, admin, id);
   if (!load.ok) {

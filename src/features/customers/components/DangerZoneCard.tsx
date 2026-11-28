@@ -9,8 +9,6 @@ import { Card, CardHeader } from "@/components/ui/Card";
 import uiClasses from "@/components/ui/ui.module.css";
 import { routes } from "@/config/site";
 import { changeUserStatusAction, deleteUserAction } from "@/features/customers/server/user-actions";
-import { pexloraCopy } from "@/features/pexlora/copy";
-import type { PxUser } from "@/features/pexlora/types";
 
 function DangerRow({ title, detail, children }: { title: string; detail: string; children: ReactNode }) {
   return (
@@ -28,20 +26,26 @@ function DangerRow({ title, detail, children }: { title: string; detail: string;
   );
 }
 
-type PexloraDangerZoneProps = { productKey: string; user: PxUser; canSuspend: boolean; canDelete: boolean };
+type DangerZoneCardProps = {
+  productKey: string;
+  user: { id: string; email: string; status: string };
+  lockedReason: string | null;
+  canSuspend: boolean;
+  canDelete: boolean;
+  deleteDescription: string;
+};
 
-export function PexloraDangerZone({ productKey, user, canSuspend, canDelete }: PexloraDangerZoneProps) {
+export function DangerZoneCard({ productKey, user, lockedReason, canSuspend, canDelete, deleteDescription }: DangerZoneCardProps) {
   const router = useRouter();
-  const protectedAccount = user.owner || user.role === "super_admin";
   const suspended = user.status === "suspended";
   const values = { productKey, userId: user.id, label: user.email };
 
   return (
     <Card className={uiClasses.dangerCard}>
       <CardHeader title="Danger zone" description="Both are recorded in the audit log." />
-      {protectedAccount ? (
+      {lockedReason ? (
         <Text size="sm" c="dimmed" p="md">
-          {pexloraCopy.deleteLocked}
+          {lockedReason}
         </Text>
       ) : (
         <Box className={uiClasses.divided}>
@@ -63,14 +67,14 @@ export function PexloraDangerZone({ productKey, user, canSuspend, canDelete }: P
             </DangerRow>
           )}
           {canDelete && (
-            <DangerRow title={pexloraCopy.deleteTitle} detail="You'll type their email to confirm.">
+            <DangerRow title="Delete account" detail="You'll type their email to confirm.">
               <ConfirmActionButton
                 action={deleteUserAction}
                 values={values}
                 label="Delete"
                 icon={<Trash2 size={14} />}
                 title="Delete this account?"
-                description={pexloraCopy.deleteDescription}
+                description={deleteDescription}
                 confirmLabel="Delete Account"
                 confirmText={user.email}
                 onSuccess={() => router.push(routes.users)}

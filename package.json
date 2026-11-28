@@ -19,6 +19,7 @@
   "dependencies": {
     "@da-orbit/platform-connector": "*",
     "@mantine/core": "^9.8.2",
+    "@mantine/dates": "^9.8.2",
     "@mantine/hooks": "^9.8.2",
     "@mantine/notifications": "^9.8.2",
     "@mantine/spotlight": "^9.8.2",
@@ -26,6 +27,7 @@
     "@otplib/plugin-crypto-node": "^13.6.0",
     "bcryptjs": "^3.0.3",
     "clsx": "^2.1.1",
+    "dayjs": "^1.11.23",
     "jose": "^6.2.18",
     "lucide-react": "^1.82.0",
     "mongoose": "^9.13.1",

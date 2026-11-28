@@ -1,6 +1,6 @@
 "use client";
 
-import { AppShell, AppShellHeader, AppShellMain, AppShellNavbar, AppShellSection, Box, Burger, CloseButton, Group, ScrollArea } from "@mantine/core";
+import { AppShell, AppShellMain, AppShellNavbar, AppShellSection, Box, Burger, CloseButton, Group, ScrollArea } from "@mantine/core";
 import { useDisclosure } from "@mantine/hooks";
 import type { ReactNode } from "react";
 import { AccountMenu } from "@/components/layout/AccountMenu";
@@ -24,23 +24,15 @@ export function ConsoleShell({ admin, sections, products, scopeKey, children }: 
   const [opened, { toggle, close }] = useDisclosure(false);
 
   return (
-    <AppShell layout="alt" header={{ height: 60 }} navbar={{ width: 248, breakpoint: "sm", collapsed: { mobile: !opened } }} padding={0}>
-      <AppShellHeader className={classes.header} px={{ base: "sm", md: "lg" }}>
-        <Group h="100%" gap="xs" wrap="nowrap" miw={0}>
-          <Burger opened={opened} onClick={toggle} hiddenFrom="sm" size="sm" aria-label="Open navigation" />
-          {products.length > 0 && <ScopeSwitcher products={products} scopeKey={scopeKey} />}
-          <ConsoleBreadcrumb sections={sections} />
-        </Group>
-      </AppShellHeader>
-
-      <AppShellNavbar className={classes.navbar}>
+    <AppShell navbar={{ width: 248, breakpoint: "sm", collapsed: { mobile: !opened } }} padding={0}>
+      <AppShellNavbar className={classes.navbar} withBorder={false}>
         <AppShellSection className={classes.navTop}>
-          <Group justify="space-between" wrap="nowrap" px={4}>
+          <Group justify="space-between" wrap="nowrap" px={4} w="100%">
             <BrandMark />
             <CloseButton hiddenFrom="sm" onClick={close} aria-label="Close navigation" />
           </Group>
         </AppShellSection>
-        <AppShellSection grow component={ScrollArea} scrollbarSize={6} px="sm" py="xs">
+        <AppShellSection grow component={ScrollArea} type="never" px="sm" py="xs">
           <SidebarNav sections={sections} onNavigate={close} />
         </AppShellSection>
         <AppShellSection className={classes.navBottom}>
@@ -49,9 +41,20 @@ export function ConsoleShell({ admin, sections, products, scopeKey, children }: 
       </AppShellNavbar>
 
       <AppShellMain className={classes.main}>
-        <Box className={classes.content} px={{ base: "md", md: "xl" }} py={{ base: "lg", md: "xl" }}>
-          {children}
-        </Box>
+        <div className={classes.panel}>
+          <div className={classes.panelScroll}>
+            <header className={classes.header}>
+              <Group h="100%" gap="xs" wrap="nowrap" miw={0} px={{ base: "sm", md: "lg" }}>
+                <Burger opened={opened} onClick={toggle} hiddenFrom="sm" size="sm" aria-label="Open navigation" />
+                {products.length > 0 && <ScopeSwitcher products={products} scopeKey={scopeKey} />}
+                <ConsoleBreadcrumb sections={sections} />
+              </Group>
+            </header>
+            <Box className={classes.content} px={{ base: "md", md: "xl" }} py={{ base: "lg", md: "xl" }}>
+              {children}
+            </Box>
+          </div>
+        </div>
       </AppShellMain>
     </AppShell>
   );

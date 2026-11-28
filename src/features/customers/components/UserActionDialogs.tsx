@@ -3,6 +3,7 @@
 import { Textarea } from "@mantine/core";
 import { ActionDialog } from "@/components/forms/ActionDialog";
 import { SegmentedField } from "@/components/forms/SegmentedField";
+import { customersCopy } from "@/features/customers/copy";
 import {
   changeUserAudienceAction,
   changeUserRoleAction,
@@ -45,9 +46,7 @@ type UserActionDialogsProps = {
   deleteDescription?: string;
 };
 
-const DEFAULT_DELETE_DESCRIPTION = "The account and every workspace it owns are deleted, including their DA Forms and Invoicing data. This can't be undone.";
-
-export function UserActionDialogs({ productKey, user, dialog, onClose, onDeleted, deleteDescription = DEFAULT_DELETE_DESCRIPTION }: UserActionDialogsProps) {
+export function UserActionDialogs({ productKey, user, dialog, onClose, onDeleted, deleteDescription = customersCopy.deleteWithWorkspaces }: UserActionDialogsProps) {
   const values = { productKey, userId: user.id, label: user.email };
   const { suspended } = userFlags(user);
 

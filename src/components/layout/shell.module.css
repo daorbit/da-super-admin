@@ -1,28 +1,69 @@
-.header {
-  background: color-mix(in srgb, var(--app-surface) 86%, transparent);
-  backdrop-filter: blur(10px);
-  border-bottom: 1px solid var(--mantine-color-default-border);
-}
-
 .navbar {
   background: var(--app-canvas);
-  border-right: 1px solid var(--mantine-color-default-border);
 }
 
 .navTop {
   display: flex;
-  flex-direction: column;
-  gap: var(--mantine-spacing-sm);
-  padding: 14px var(--mantine-spacing-sm) var(--mantine-spacing-xs);
+  align-items: center;
+  height: 64px;
+  padding: 8px var(--mantine-spacing-sm) 0;
 }
 
 .navBottom {
   padding: var(--mantine-spacing-xs) var(--mantine-spacing-sm) var(--mantine-spacing-sm);
-  border-top: 1px solid var(--mantine-color-default-border);
 }
 
 .main {
+  background: var(--app-canvas);
+  height: 100dvh;
+  padding-top: 8px;
+  padding-right: 8px;
+  padding-bottom: 8px;
+  box-sizing: border-box;
+}
+
+.panel {
+  height: 100%;
   background: var(--app-page);
+  border: 1px solid var(--app-panel-border);
+  border-radius: 14px;
+  overflow: hidden;
+}
+
+.panelScroll {
+  height: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.header {
+  position: sticky;
+  top: 0;
+  z-index: 50;
+  height: 56px;
+  background: color-mix(in srgb, var(--app-page) 85%, transparent);
+  backdrop-filter: blur(10px);
+  border-bottom: 1px solid var(--app-panel-border);
+}
+
+@media (max-width: 48em) {
+  .main {
+    height: auto;
+    min-height: 100dvh;
+    padding: 0;
+  }
+
+  .panel {
+    height: auto;
+    border: 0;
+    border-radius: 0;
+    overflow: visible;
+  }
+
+  .panelScroll {
+    height: auto;
+    overflow: visible;
+  }
 }
 
 .content {

@@ -95,11 +95,14 @@ export type PlatformPayment = {
   createdAt: string;
 };
 
+export type UserSecurity = { totpEnabled: boolean; screenLockEnabled: boolean };
+
 export type PlatformUserDetail = {
   user: PlatformUser;
   workspaces: PlatformWorkspace[];
   subscriptions: PlatformSubscription[];
   payments: PlatformPayment[];
+  security?: UserSecurity;
   facts: { label: string; value: string }[];
 };
 
