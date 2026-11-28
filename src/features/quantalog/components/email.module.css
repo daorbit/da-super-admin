@@ -1,0 +1,61 @@
+.canvas {
+  background: var(--app-subtle);
+  padding: var(--mantine-spacing-lg);
+}
+
+.mail {
+  max-width: 460px;
+  margin: 0 auto;
+  background: var(--mantine-color-body);
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  overflow: hidden;
+  transition: max-width 0.2s ease;
+}
+
+.mail[data-device="phone"] {
+  max-width: 320px;
+}
+
+.band {
+  background: var(--mantine-color-brand-filled);
+  color: var(--mantine-color-white);
+  padding: var(--mantine-spacing-lg);
+}
+
+.content {
+  padding: var(--mantine-spacing-lg);
+  line-height: 1.6;
+}
+
+.content p {
+  margin: 0 0 var(--mantine-spacing-sm);
+  white-space: pre-line;
+}
+
+.cta {
+  display: inline-block;
+  margin-top: var(--mantine-spacing-xs);
+  padding: 10px 18px;
+  border-radius: var(--mantine-radius-sm);
+  background: var(--mantine-color-brand-filled);
+  color: var(--mantine-color-white);
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.footer {
+  border-top: 1px solid var(--mantine-color-default-border);
+  padding: var(--mantine-spacing-sm) var(--mantine-spacing-lg);
+}
+
+.summary {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 8px 16px;
+  margin: 0;
+}
+
+.summary dd {
+  margin: 0;
+}

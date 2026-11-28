@@ -94,6 +94,7 @@ export const cssVariablesResolver: CSSVariablesResolver = () => ({
   variables: {},
   light: {
     "--app-canvas": "#fafafa",
+    "--app-page": "#f5f5f7",
     "--app-surface": "#ffffff",
     "--app-subtle": "#f4f4f5",
     "--app-nav-active": "#ebebef",
@@ -107,6 +108,7 @@ export const cssVariablesResolver: CSSVariablesResolver = () => ({
   },
   dark: {
     "--app-canvas": "#11141c",
+    "--app-page": "#11141c",
     "--app-surface": "#171b25",
     "--app-subtle": "#1e2330",
     "--app-nav-active": "#252b3a",

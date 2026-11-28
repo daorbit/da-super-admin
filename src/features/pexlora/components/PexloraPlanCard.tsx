@@ -1,8 +1,11 @@
-import { Stack, Text } from "@mantine/core";
+import { Group, Badge as MantineBadge, SimpleGrid, Stack, Text } from "@mantine/core";
+import { Receipt } from "lucide-react";
+import type { ReactNode } from "react";
 import { Badge } from "@/components/ui/Badge";
 import { Card, CardHeader } from "@/components/ui/Card";
-import { FactsList } from "@/components/ui/FactsList";
+import { EmptyState } from "@/components/ui/EmptyState";
 import { Table, TBody, Td, Th, THead, Tr } from "@/components/ui/Table";
+import uiClasses from "@/components/ui/ui.module.css";
 import { PxPlanBadge } from "@/features/pexlora/components/PexloraBadges";
 import { pexloraCopy } from "@/features/pexlora/copy";
 import { PX_FILE_KIND_LABELS, PX_PLAN_LABELS, PX_PURCHASE_STATUS, type PxPerks, type PxPurchase, type PxUser } from "@/features/pexlora/types";
@@ -22,18 +25,30 @@ function perksName(user: PxUser) {
   return user.role === "super_admin" ? "Pro perks (super admin)" : "Free perks";
 }
 
-function Perks({ user, perks }: { user: PxUser; perks: PxPerks }) {
+function Perks({ perks }: { perks: PxPerks }) {
+  const chips = [
+    ...SHOWN_KINDS.map((kind) => `${PX_FILE_KIND_LABELS[kind]} ${formatBytes(perks.localSizeLimitsMb[kind] * MB)}`),
+    `${perks.filesPerBatch} files a batch`,
+    `${perks.parallelJobs} at a time`,
+  ];
   return (
-    <Stack gap={2}>
-      <Text size="sm" fw={500}>
-        {perksName(user)}
-      </Text>
+    <Group gap={6}>
+      {chips.map((chip) => (
+        <MantineBadge key={chip} variant="outline" color="gray" fw={500}>
+          {chip}
+        </MantineBadge>
+      ))}
+    </Group>
+  );
+}
+
+function Labelled({ label, children }: { label: string; children: ReactNode }) {
+  return (
+    <Stack gap={8}>
       <Text size="xs" c="dimmed">
-        {SHOWN_KINDS.map((kind) => `${PX_FILE_KIND_LABELS[kind]} ${formatBytes(perks.localSizeLimitsMb[kind] * MB)}`).join(" · ")}
+        {label}
       </Text>
-      <Text size="xs" c="dimmed">
-        {perks.filesPerBatch} files per batch · {perks.parallelJobs} at a time
-      </Text>
+      {children}
     </Stack>
   );
 }
@@ -103,28 +118,23 @@ export function PexloraPlanCard({ user, perks, purchases }: { user: PxUser; perk
   return (
     <Card id="billing">
       <CardHeader title={pexloraCopy.planTitle} description={pexloraCopy.planDescription} />
-      <FactsList
-        facts={[
-          {
-            label: "Current plan",
-            value: (
-              <Stack gap={4} align="flex-start">
-                <PxPlanBadge user={user} showEnd={false} />
-                <Text size="xs" c="dimmed">
-                  {planNote(user)}
-                </Text>
-              </Stack>
-            ),
-          },
-          { label: "Perks", value: <Perks user={user} perks={perks} /> },
-        ]}
-      />
+      <SimpleGrid cols={{ base: 1, sm: 2 }} spacing="lg" p="md" className={uiClasses.sectionRule}>
+        <Labelled label="Current plan">
+          <Group gap="xs" wrap="wrap">
+            <PxPlanBadge user={user} showEnd={false} />
+            <Text size="sm" c="dimmed">
+              {planNote(user)}
+            </Text>
+          </Group>
+        </Labelled>
+        <Labelled label={perksName(user)}>
+          <Perks perks={perks} />
+        </Labelled>
+      </SimpleGrid>
       {purchases.length ? (
         <PurchasesTable purchases={purchases} />
       ) : (
-        <Text size="sm" c="dimmed" p="md">
-          No purchases yet.
-        </Text>
+        <EmptyState icon={Receipt} title="No purchases yet" description="Razorpay orders show here with amount, status, order and payment IDs." />
       )}
     </Card>
   );

@@ -4,7 +4,6 @@ import type { ReactNode } from "react";
 import { ConnectorNotice } from "@/components/feedback/ConnectorNotice";
 import { Badge } from "@/components/ui/Badge";
 import { ButtonLink, IconLink } from "@/components/ui/ButtonLink";
-import { Card } from "@/components/ui/Card";
 import { ProductMark } from "@/components/ui/ProductMark";
 import classes from "@/components/ui/ui.module.css";
 import { routes } from "@/config/site";
@@ -40,7 +39,7 @@ export async function UserPeekPanel({ product, admin, userId, closeHref, product
   const load = await loadUserDetail(product, admin, userId);
 
   return (
-    <Card aria-label="Person details">
+    <Box component="section" aria-label="Person details">
       <Group justify="space-between" align="flex-start" wrap="nowrap" px="md" pt="md" pb="sm" gap="sm">
         {load.ok ? <UserIdentity user={load.detail.user} product={product} compact /> : <Text fw={600}>Person details</Text>}
         <IconLink href={closeHref} scroll={false} label="Close details" variant="subtle" color="gray">
@@ -137,6 +136,6 @@ export async function UserPeekPanel({ product, admin, userId, closeHref, product
           </Group>
         </Box>
       )}
-    </Card>
+    </Box>
   );
 }

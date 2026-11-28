@@ -105,6 +105,59 @@
   background: var(--app-subtle);
 }
 
+.dangerCard {
+  border-color: var(--mantine-color-red-2);
+}
+
+.sectionRule {
+  border-bottom: 1px solid var(--mantine-color-default-border);
+}
+
+.factStrip {
+  border-top: 1px solid var(--mantine-color-default-border);
+  background: var(--app-canvas);
+}
+
+.limitTile {
+  border: 1px solid var(--mantine-color-default-border);
+  border-radius: var(--mantine-radius-md);
+  padding: var(--mantine-spacing-md);
+}
+
+.legendBar {
+  width: 10px;
+  height: 10px;
+  border-radius: 3px;
+  background: var(--mantine-color-brand-filled);
+}
+
+.legendLine {
+  width: 12px;
+  height: 3px;
+  border-radius: 2px;
+  background: var(--mantine-color-orange-6);
+}
+
+.trendEmpty {
+  min-height: 260px;
+}
+
+.plainList {
+  list-style: none;
+}
+
+.figureGrid {
+  overflow: hidden;
+}
+
+.figureCell {
+  padding: var(--mantine-spacing-md) var(--mantine-spacing-lg);
+  border-right: 1px solid var(--mantine-color-default-border);
+  border-bottom: 1px solid var(--mantine-color-default-border);
+  margin-right: -1px;
+  margin-bottom: -1px;
+}
+
 .divided > * + * {
   border-top: 1px solid var(--mantine-color-default-border);
 }

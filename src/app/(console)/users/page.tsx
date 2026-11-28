@@ -78,7 +78,7 @@ export default async function UsersPage({ searchParams }: { searchParams: Promis
       {list}
       {peekProduct && peekId && (
         <RouteDrawer closeHref={closeHref}>
-          <Suspense key={`${peekProduct.key}:${peekId}`} fallback={<SectionLoader title="Person details" />}>
+          <Suspense key={`${peekProduct.key}:${peekId}`} fallback={<SectionLoader title="Person details" plain />}>
             <UserPeekPanel product={peekProduct} admin={admin} userId={peekId} productNames={productNames} closeHref={closeHref} />
           </Suspense>
         </RouteDrawer>

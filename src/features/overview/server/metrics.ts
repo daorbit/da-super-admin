@@ -8,11 +8,17 @@ import type { ProductView } from "@/server/products/products.service";
 import { can } from "@/server/rbac/access";
 
 const DAY_MS = 86_400_000;
-export const OVERVIEW_DAYS = 30;
+export const OVERVIEW_PERIODS = [7, 30, 90] as const;
+export type OverviewDays = (typeof OVERVIEW_PERIODS)[number];
+export const OVERVIEW_DAYS: OverviewDays = 30;
 
-export function overviewRange(now = Date.now()) {
+export function parseOverviewDays(value: string | undefined): OverviewDays {
+  return OVERVIEW_PERIODS.find((days) => String(days) === value) ?? OVERVIEW_DAYS;
+}
+
+export function overviewRange(days: OverviewDays = OVERVIEW_DAYS, now = Date.now()) {
   const to = new Date(Math.floor(now / 60_000) * 60_000);
-  return { from: new Date(to.getTime() - OVERVIEW_DAYS * DAY_MS).toISOString(), to: to.toISOString() };
+  return { from: new Date(to.getTime() - days * DAY_MS).toISOString(), to: to.toISOString() };
 }
 
 const loadMetrics = cache(
@@ -34,6 +40,7 @@ export type PlatformTotals = {
   users: number;
   newUsers: number;
   paying: number;
+  active: number | null;
   revenue: { currency: string; amountMinor: number }[];
   reporting: number;
   expected: number;
@@ -44,6 +51,7 @@ export async function platformTotals(products: ProductView[], admin: CurrentAdmi
   const results = await Promise.all(standalone.map((product) => metricsFor(product, admin, range)));
   const revenue = new Map<string, number>();
   const totals = { users: 0, newUsers: 0, paying: 0, reporting: 0 };
+  let active: number | null = null;
 
   for (const result of results) {
     if (!result.ok) continue;
@@ -51,11 +59,14 @@ export async function platformTotals(products: ProductView[], admin: CurrentAdmi
     totals.users += result.data.users?.total ?? 0;
     totals.newUsers += result.data.users?.new ?? 0;
     totals.paying += result.data.paying ?? 0;
+    const productActive = result.data.users?.active;
+    if (productActive !== null && productActive !== undefined) active = (active ?? 0) + productActive;
     for (const money of result.data.revenue) revenue.set(money.currency, (revenue.get(money.currency) ?? 0) + money.amountMinor);
   }
 
   return {
     ...totals,
+    active,
     expected: standalone.length,
     revenue: [...revenue].map(([currency, amountMinor]) => ({ currency, amountMinor })),
   };

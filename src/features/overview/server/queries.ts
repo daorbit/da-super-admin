@@ -1,31 +1,10 @@
 import "server-only";
-import { connectToDatabase } from "@/server/db/connect";
-import { Admin } from "@/server/db/models/Admin";
-import { AdminInvite } from "@/server/db/models/AdminInvite";
-import { countAuditSince, listAuditEvents } from "@/server/audit/queries";
-import { env } from "@/server/env";
+import { listAuditEvents } from "@/server/audit/queries";
 import { cachedProducts } from "@/server/products/cached";
 
-const DAY_MS = 24 * 60 * 60 * 1000;
+const RECENT_AUDIT_ROWS = 40;
 
-export async function loadOverview(options: { includeAudit: boolean; includeAdmins: boolean }) {
-  await connectToDatabase();
-  const since = new Date(Date.now() - DAY_MS);
-  const [products, activeAdmins, openInvites, auditToday, recent] = await Promise.all([
-    cachedProducts(),
-    options.includeAdmins ? Admin.countDocuments({ status: "active" }) : null,
-    options.includeAdmins ? AdminInvite.countDocuments({ acceptedAt: null, revokedAt: null, expiresAt: { $gt: new Date() } }) : null,
-    options.includeAudit ? countAuditSince(since) : null,
-    options.includeAudit ? listAuditEvents({}, 8) : null,
-  ]);
-
-  return {
-    products,
-    connected: products.filter((product) => product.connected).length,
-    activeAdmins,
-    openInvites,
-    auditToday,
-    recent: recent?.rows ?? [],
-    signing: { configured: env.hasSigningKey, kid: env.hasSigningKey ? env.signingKey.kid : null },
-  };
+export async function loadOverview(options: { includeAudit: boolean }) {
+  const [products, recent] = await Promise.all([cachedProducts(), options.includeAudit ? listAuditEvents({}, RECENT_AUDIT_ROWS) : null]);
+  return { products, recent: recent?.rows ?? [] };
 }
