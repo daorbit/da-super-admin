@@ -12,6 +12,12 @@
   "regions": [
     "bom1"
   ],
+  "crons": [
+    {
+      "path": "/api/cron/fx-sync",
+      "schedule": "30 2 * * *"
+    }
+  ],
   "headers": [
     {
       "source": "/api/((?!distribution/).*)",

@@ -10,7 +10,7 @@ Last updated: 2026-11-27. Read this with [IMPLEMENTATION_PLAN.md](IMPLEMENTATION
 | 1. See everything (read only) | One place to look | Connectors and screens done. Ledger, events and snapshots still to do |
 | UI rebuild | Professional UI on Mantine | Done |
 | 2. Safe actions | Support work without product dashboards | Started: Quantalog user actions (see 3.3) |
-| 3. Central pricing | Change prices and limits without deploys | Not started |
+| 3. Central pricing | Change prices and limits without deploys | Started: Pexlora prices, offers, FX and releases (see 3.4). Pexlora doesn't read them yet |
 | 4. Configuration and product tools | Flags, maintenance, moving Quantalog's admin tools | Not started |
 | 5. Hardening and retirement | Approvals, alerts, remove old admin screens | Not started |
 | 6. DA Orbit ID | One login across products | Not started |
@@ -154,6 +154,16 @@ Still to do:
 | Impersonation (Quantalog) | Only after fixing the missing `jti` in its impersonation tokens |
 
 ### 3.4 Phase 3: central pricing
+
+Done for Pexlora, console side only:
+
+- Models `CatalogPlan`, `PlanVersion`, `Promotion`, `CatalogRelease`, `FxRate` (`server/db/models`). Logic in `server/catalog`: `catalog.service.ts` (import, price edits, offers, FX sync, page data), `release.service.ts` (builds the published catalogue, sha256 checksum, monotonic version, skips a release when nothing changed), `fx.service.ts` (exchangerate-api.com, `EXCHANGERATE_API_KEY`, the same provider as real-ana-be), `fx-math.ts` (USD = INR × rate, rounded up to .99).
+- `npm run db:seed` imports Pexlora's pro-7, pro-30, pro-365 and lifetime passes and the Christmas offer (`config/catalog-seeds.ts`) as v1. It runs once; later seeds skip it.
+- Console page **Pexlora → Plans and offers** (`/pexlora/plans`): exchange rate, published version, one card per pass (INR is edited, USD follows the rate), recent versions per pass, offers (percent, start and end in IST, on/off), release history. Saving a price needs `plans:edit`, offers `promotions:edit`, **Re-price from Exchange Rate** `plans:publish`. Every change is audited (`catalog.*`).
+- Daily cron: `vercel.json` calls `GET /api/cron/fx-sync` at 02:30 UTC with `CRON_SECRET`. A plan gets a new version only when its USD price actually changes.
+- Public read: `GET /api/distribution/pexlora/catalog` returns `{ version, checksum, token }`. `token` is an ES256 JWT (`iss` da-super-admin, `aud` pexlora, `sub` catalog, 30 days) signed with the console key, so Pexlora can verify it with the `PLATFORM_PUBLIC_KEYS` it already has. `ETag` is the checksum, cached for 60 seconds.
+
+Still to do for Pexlora: the catalogue client in Pexlora (pull, verify, keep last-known-good, fall back to code), currency choice at checkout, and acking the version it enforces. The firewall on `admin.daorbit.in` must let `/api/distribution/*` and `/api/cron/*` through.
 
 - Import Quantalog's plan catalogue, DB prices, add-ons, coupons and app prices, and Pexlora's `config/plans.ts` and `config/offers.ts`, as version 1.
 - Models: `CatalogPlan`, `PlanVersion`, `Promotion`, `CatalogRelease`. Keep price history and don't overwrite anything.

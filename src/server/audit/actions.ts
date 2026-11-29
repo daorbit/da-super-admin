@@ -50,6 +50,10 @@ export const AUDIT_ACTIONS = {
   "pexlora.limits_changed": "Changed a Pexlora user's daily limits",
   "pexlora.usage_reset": "Reset a Pexlora user's usage",
   "pexlora.reviews_moderated": "Moderated Pexlora reviews",
+  "catalog.imported": "Imported a product's prices",
+  "catalog.price_changed": "Changed a plan price",
+  "catalog.promotion_saved": "Saved an offer",
+  "catalog.fx_synced": "Re-priced plans from exchange rates",
   "system.seeded": "Seeded the platform",
   "access.denied": "Was refused an action",
 } as const;

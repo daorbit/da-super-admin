@@ -4,8 +4,10 @@ import {
   type PlatformPermission,
 } from "@da-orbit/platform-connector";
 import { createPublicKey } from "node:crypto";
-import { exportJWK, type CryptoKey, type JWK } from "jose";
+import { exportJWK, SignJWT, type CryptoKey, type JWK } from "jose";
 import { env } from "@/server/env";
+
+const CATALOG_ISSUER = "da-super-admin";
 
 let privateKey: Promise<CryptoKey> | null = null;
 
@@ -20,6 +22,17 @@ export async function publicJwks(): Promise<{ keys: JWK[] }> {
   const decoded = pem.trim().startsWith("-----BEGIN") ? pem : Buffer.from(pem, "base64").toString("utf8");
   const jwk = await exportJWK(createPublicKey(decoded));
   return { keys: [{ ...jwk, kid, alg: "ES256", use: "sig" }] };
+}
+
+export async function signCatalogToken(product: string, catalog: Record<string, unknown>, validDays: number) {
+  return new SignJWT({ catalog })
+    .setProtectedHeader({ alg: "ES256", kid: env.signingKey.kid, typ: "JWT" })
+    .setIssuer(CATALOG_ISSUER)
+    .setAudience(product)
+    .setSubject("catalog")
+    .setIssuedAt()
+    .setExpirationTime(`${validDays}d`)
+    .sign(await signingKey());
 }
 
 export async function signConnectorToken(input: {

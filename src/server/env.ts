@@ -35,5 +35,11 @@ export const env = {
   get hasSigningKey() {
     return Boolean(process.env.PLATFORM_SIGNING_KID && process.env.PLATFORM_SIGNING_KEY);
   },
+  get exchangeRateApiKey() {
+    return process.env.EXCHANGERATE_API_KEY ?? null;
+  },
+  get cronSecret() {
+    return process.env.CRON_SECRET ?? null;
+  },
   isProduction: process.env.NODE_ENV === "production",
 };

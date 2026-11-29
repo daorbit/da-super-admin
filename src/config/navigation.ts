@@ -134,7 +134,7 @@ const PRODUCT_SECTIONS: Record<string, (key: string) => NavSection[]> = {
       items: [
         { label: "Pro passes", href: routes.subscriptions, icon: "subscriptions", permission: "subscriptions:read" },
         { label: "Payments", href: routes.payments, icon: "payments", permission: "payments:read" },
-        { label: "Plans and offers", icon: "plans", permission: "plans:read" },
+        { label: "Plans and offers", href: routes.pexlora.plans, icon: "plans", permission: "plans:read" },
       ],
     },
     { title: "System", scoped: true, items: [settingsItem(key)] },
