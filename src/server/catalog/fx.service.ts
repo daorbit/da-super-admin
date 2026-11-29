@@ -45,10 +45,11 @@ export async function fetchRates(): Promise<FxSnapshot> {
 export async function getCachedRates(): Promise<FxSnapshot | null> {
   await connectToDatabase();
   const row = await FxRate.findOne({ base: FX_BASE }).lean();
-  if (!row || !Number.isFinite(row.rates?.USD)) return null;
+  const usd = row?.rates?.USD;
+  if (!row || typeof usd !== "number" || !Number.isFinite(usd)) return null;
   return {
     base: row.base,
-    rates: { USD: row.rates.USD },
+    rates: { USD: usd },
     fetchedAt: new Date(row.fetchedAt).toISOString(),
     nextUpdateAt: row.nextUpdateAt ? new Date(row.nextUpdateAt).toISOString() : null,
   };

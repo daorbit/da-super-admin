@@ -3,7 +3,7 @@ import { CATALOG_CURRENCIES, CATALOG_PRODUCTS, RELEASE_HISTORY_SHOWN } from "@/c
 import { CATALOG_SEEDS } from "@/config/catalog-seeds";
 import { connectToDatabase } from "@/server/db/connect";
 import { CatalogPlan, type CatalogPlanDocument } from "@/server/db/models/CatalogPlan";
-import { PlanVersion } from "@/server/db/models/PlanVersion";
+import { PlanVersion, type PlanVersionDocument } from "@/server/db/models/PlanVersion";
 import { Promotion } from "@/server/db/models/Promotion";
 import type { CatalogOverview, FxSyncChange, PriceMap, PromotionView } from "@/server/catalog/catalog.types";
 import { convertCharmPrice } from "@/server/catalog/fx-math";
@@ -137,8 +137,8 @@ export async function catalogOverview(productKey: string): Promise<CatalogOvervi
   await connectToDatabase();
   const plans = await CatalogPlan.find({ productKey, status: "active" }).sort({ sortOrder: 1 }).lean();
   const [histories, promotions, releases, snapshot] = await Promise.all([
-    Promise.all(plans.map((plan) => PlanVersion.find({ planId: plan._id }).sort({ version: -1 }).limit(HISTORY_PER_PLAN).lean())),
-    Promotion.find({ productKey }).sort({ endsAt: -1 }).lean(),
+    Promise.all(plans.map((plan) => PlanVersion.find({ planId: plan._id }).sort({ version: -1 }).limit(HISTORY_PER_PLAN).lean<PlanVersionDocument[]>().exec())),
+    Promotion.find({ productKey }).sort({ endsAt: -1 }).lean().exec(),
     recentReleases(productKey, RELEASE_HISTORY_SHOWN),
     getCachedRates(),
   ]);
@@ -146,7 +146,7 @@ export async function catalogOverview(productKey: string): Promise<CatalogOvervi
   return {
     productKey,
     plans: plans.flatMap((plan, index) => {
-      const [current, ...older] = histories[index];
+      const [current, ...older] = histories[index] ?? [];
       if (!current) return [];
       return [
         {

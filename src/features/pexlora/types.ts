@@ -82,6 +82,7 @@ export type PxReview = {
 export type PxReviewPage = { reviews: PxReview[]; total: number; page: number; pageCount: number; counts: Record<PxReviewFilter, number> };
 
 export const PX_PLAN_LABELS: Record<string, string> = {
+  "pro-7": "Pro, 7 days",
   "pro-30": "Pro, 30 days",
   "pro-365": "Pro, 1 year",
   "pro-lifetime": "Pro, lifetime",
