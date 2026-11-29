@@ -1,7 +1,10 @@
 import { z } from "zod";
 import { ADDON_TYPES, INCIDENT_IMPACTS, INCIDENT_STATUSES, REFERRAL_STATUSES } from "@/features/quantalog/types";
 
-const money = z.coerce.number().min(0, "Use 0 or more.").max(10_000_000);
+const money = z.preprocess(
+  (value) => (typeof value === "string" ? value.replace(/[^\d.]/g, "") : value),
+  z.coerce.number({ error: "Enter an amount." }).min(0, "Use 0 or more.").max(10_000_000),
+);
 const checkbox = z.preprocess((value) => value === "on" || value === "true", z.boolean());
 const id = z.string().trim().min(1).max(64);
 

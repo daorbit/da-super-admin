@@ -11,14 +11,19 @@ const key = z
 const optionalDate = z.preprocess(offerDayToDate, z.coerce.date().nullable());
 const requiredDate = z.preprocess(offerDayToDate, z.coerce.date({ error: "Choose an end date." }));
 
+const plainNumber = (value: unknown) => (typeof value === "string" ? value.replace(/[^\d.]/g, "") : value);
+
 export const planPriceSchema = z.object({
   productKey,
   planKey: key,
-  priceINR: z.coerce
-    .number()
-    .min(1, "Use at least ₹1.")
-    .max(PRICE_MAX_MINOR / 100)
-    .transform((rupees) => Math.round(rupees * 100)),
+  priceINR: z.preprocess(
+    plainNumber,
+    z.coerce
+      .number({ error: "Enter a price, like 499." })
+      .min(1, "Use at least ₹1.")
+      .max(PRICE_MAX_MINOR / 100, "That price is too high.")
+      .transform((rupees) => Math.round(rupees * 100)),
+  ),
 });
 
 export const promotionSchema = z
