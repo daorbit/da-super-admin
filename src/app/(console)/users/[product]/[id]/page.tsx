@@ -19,6 +19,8 @@ import { WorkspacesTable } from "@/features/customers/components/WorkspacesTable
 import { paidTotals } from "@/features/customers/paid-total";
 import { loadUserDetail } from "@/features/customers/server/user-detail";
 import { PexloraUserProfile } from "@/features/pexlora/components/PexloraUserProfile";
+import { PX_USAGE_PARAM, pickUsageRange } from "@/features/pexlora/usage-range";
+import { param, type SearchParams } from "@/lib/search-params";
 import { QuantalogUserProfile } from "@/features/quantalog/components/QuantalogUserProfile";
 import { PEXLORA_KEY, QUANTALOG_KEY } from "@/server/connectors/product-admin";
 import { formatDate, formatRelative } from "@/lib/format";
@@ -36,8 +38,10 @@ function EmptyRow({ children }: { children: string }) {
   );
 }
 
-export default async function UserPage({ params }: { params: Promise<{ product: string; id: string }> }) {
-  const { product: productKey, id: rawId } = await params;
+type UserPageProps = { params: Promise<{ product: string; id: string }>; searchParams: Promise<SearchParams> };
+
+export default async function UserPage({ params, searchParams }: UserPageProps) {
+  const [{ product: productKey, id: rawId }, query] = await Promise.all([params, searchParams]);
   const id = decodeURIComponent(rawId);
   const admin = await requirePermission("users:read", productKey);
   const products = await cachedProducts();
@@ -45,7 +49,10 @@ export default async function UserPage({ params }: { params: Promise<{ product: 
   if (!product) notFound();
   const productNames = Object.fromEntries(products.map((entry) => [entry.key, entry.name]));
 
-  if (product.key === PEXLORA_KEY && supportsActions(product)) return <PexloraUserProfile product={product} admin={admin} id={id} productNames={productNames} />;
+  if (product.key === PEXLORA_KEY && supportsActions(product)) {
+    const usageRange = pickUsageRange(param(query, PX_USAGE_PARAM));
+    return <PexloraUserProfile product={product} admin={admin} id={id} productNames={productNames} usageRange={usageRange} />;
+  }
   if (product.key === QUANTALOG_KEY) return <QuantalogUserProfile product={product} admin={admin} id={id} productNames={productNames} />;
 
   const load = await loadUserDetail(product, admin, id);

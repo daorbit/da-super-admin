@@ -2,7 +2,6 @@ import { Group, Text } from "@mantine/core";
 import { Badge } from "@/components/ui/Badge";
 import { TextLink } from "@/components/ui/ButtonLink";
 import { Table, TBody, Td, Th, THead, Tr } from "@/components/ui/Table";
-import classes from "@/components/ui/ui.module.css";
 import { UserAvatar } from "@/components/ui/UserAvatar";
 import type { UserActionsAllowed } from "@/features/customers/components/UserActionDialogs";
 import { UserRowActions, type UserRowLinks } from "@/features/customers/components/UserRowActions";
@@ -15,7 +14,6 @@ import { formatCount, formatDate } from "@/lib/format";
 type PexloraUsersTableProps = {
   productKey: string;
   users: PxUser[];
-  selectedId?: string;
   allowed: UserActionsAllowed;
   extras: PexloraExtrasAllowed;
   linksFor: (user: PxUser) => UserRowLinks;
@@ -33,9 +31,17 @@ function Usage({ used, limit }: { used: number; limit: number }) {
   );
 }
 
-export function PexloraUsersTable({ productKey, users, selectedId, allowed, extras, linksFor }: PexloraUsersTableProps) {
+function Total({ value }: { value: number }) {
   return (
-    <Table minWidth={1200}>
+    <Text size="sm" className="tabular">
+      {formatCount(value)}
+    </Text>
+  );
+}
+
+export function PexloraUsersTable({ productKey, users, allowed, extras, linksFor }: PexloraUsersTableProps) {
+  return (
+    <Table minWidth={1400}>
       <THead>
         <Tr>
           <Th>Account</Th>
@@ -44,6 +50,8 @@ export function PexloraUsersTable({ productKey, users, selectedId, allowed, extr
           <Th>Sign-in</Th>
           <Th ta="right">Files today</Th>
           <Th ta="right">AI today</Th>
+          <Th ta="right">Files total</Th>
+          <Th ta="right">AI total</Th>
           <Th>Joined</Th>
           <Th ta="right">Actions</Th>
         </Tr>
@@ -52,13 +60,13 @@ export function PexloraUsersTable({ productKey, users, selectedId, allowed, extr
         {users.map((user) => {
           const links = linksFor(user);
           return (
-            <Tr key={user.id} className={classes.selectableRow} data-selected={user.id === selectedId || undefined}>
+            <Tr key={user.id}>
               <Td>
                 <Group gap="sm" wrap="nowrap">
                   <UserAvatar src={user.avatarUrl} name={user.name || user.email} size={36} />
                   <div>
                     <Group gap={6} wrap="nowrap">
-                      <TextLink href={links.view} scroll={false} size="sm" fw={600} c="var(--mantine-color-text)">
+                      <TextLink href={links.view} size="sm" fw={600} c="var(--mantine-color-text)">
                         {user.name || user.email}
                       </TextLink>
                       {user.status === "suspended" && <Badge tone="danger">Suspended</Badge>}
@@ -83,6 +91,12 @@ export function PexloraUsersTable({ productKey, users, selectedId, allowed, extr
               </Td>
               <Td ta="right">
                 <Usage used={user.usage.ai} limit={user.limits.ai} />
+              </Td>
+              <Td ta="right">
+                <Total value={user.totals?.files ?? 0} />
+              </Td>
+              <Td ta="right">
+                <Total value={user.totals?.ai ?? 0} />
               </Td>
               <Td>
                 <Text size="sm" c="dimmed">

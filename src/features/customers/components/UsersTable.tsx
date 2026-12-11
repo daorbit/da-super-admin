@@ -5,18 +5,16 @@ import { Badge } from "@/components/ui/Badge";
 import { TextLink } from "@/components/ui/ButtonLink";
 import { Table, TBody, Td, Th, THead, Tr } from "@/components/ui/Table";
 import { UserAvatar } from "@/components/ui/UserAvatar";
-import classes from "@/components/ui/ui.module.css";
 import { PlanBadge } from "@/features/customers/components/PlanBadge";
 import { formatDate, formatRelative } from "@/lib/format";
 
 type UsersTableProps = {
   users: PlatformUser[];
   hrefFor: (user: PlatformUser) => string;
-  selectedId?: string;
   renderActions?: (user: PlatformUser) => ReactNode;
 };
 
-export function UsersTable({ users, hrefFor, selectedId, renderActions }: UsersTableProps) {
+export function UsersTable({ users, hrefFor, renderActions }: UsersTableProps) {
   return (
     <Table minWidth={renderActions ? 1180 : 680}>
       <THead>
@@ -30,15 +28,14 @@ export function UsersTable({ users, hrefFor, selectedId, renderActions }: UsersT
       </THead>
       <TBody>
         {users.map((user) => {
-          const selected = user.id === selectedId;
           return (
-            <Tr key={user.id} className={classes.selectableRow} data-selected={selected || undefined}>
+            <Tr key={user.id}>
               <Td>
                 <Group gap="sm" wrap="nowrap">
                   <UserAvatar src={user.avatarUrl} name={user.name || user.email} size={32} />
                   <div>
                     <Group gap={6} wrap="nowrap">
-                      <TextLink href={hrefFor(user)} scroll={false} size="sm" fw={600} c="var(--mantine-color-text)" aria-current={selected ? "true" : undefined}>
+                      <TextLink href={hrefFor(user)} size="sm" fw={600} c="var(--mantine-color-text)">
                         {user.name || user.email}
                       </TextLink>
                       {user.role !== "user" && <Badge tone="accent">{user.role === "super_admin" ? "Super admin" : "Admin"}</Badge>}

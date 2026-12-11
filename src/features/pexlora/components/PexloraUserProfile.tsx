@@ -1,6 +1,8 @@
 import { Grid, GridCol, Stack } from "@mantine/core";
 import { notFound } from "next/navigation";
+import { Suspense } from "react";
 import { ConnectorNotice } from "@/components/feedback/ConnectorNotice";
+import { SectionLoader } from "@/components/feedback/SectionLoader";
 import { Card } from "@/components/ui/Card";
 import { RefreshButton } from "@/components/ui/RefreshButton";
 import { LinkedAccountsCard } from "@/features/customers/components/LinkedAccountsCard";
@@ -12,15 +14,17 @@ import { PexloraLimitsForm } from "@/features/pexlora/components/PexloraLimitsFo
 import { PexloraPlanCard } from "@/features/pexlora/components/PexloraPlanCard";
 import { PexloraRoleForm } from "@/features/pexlora/components/PexloraRoleForm";
 import { PexloraUsageCard } from "@/features/pexlora/components/PexloraUsageCard";
+import { PexloraUsageHistoryCard } from "@/features/pexlora/components/PexloraUsageHistoryCard";
+import type { PxUsageRange } from "@/features/pexlora/usage-range";
 import { PexloraUserHeader } from "@/features/pexlora/components/PexloraUserHeader";
 import { pexloraExtrasAllowed } from "@/features/pexlora/server/access";
 import { loadPxUser } from "@/features/pexlora/server/queries";
 import type { CurrentAdmin } from "@/server/auth/current-admin";
 import type { ProductView } from "@/server/products/products.service";
 
-type PexloraUserProfileProps = { product: ProductView; admin: CurrentAdmin; id: string; productNames: Record<string, string> };
+type PexloraUserProfileProps = { product: ProductView; admin: CurrentAdmin; id: string; productNames: Record<string, string>; usageRange?: PxUsageRange };
 
-export async function PexloraUserProfile({ product, admin, id, productNames }: PexloraUserProfileProps) {
+export async function PexloraUserProfile({ product, admin, id, productNames, usageRange }: PexloraUserProfileProps) {
   const [result, detail] = await Promise.all([loadPxUser(admin, id), loadUserDetail(product, admin, id)]);
   if (!result.ok) {
     if (result.error === "not_found") notFound();
@@ -43,6 +47,9 @@ export async function PexloraUserProfile({ product, admin, id, productNames }: P
         <GridCol span={{ base: 12, lg: 8 }}>
           <Stack gap="lg">
             <PexloraUsageCard user={user} canReset={allowed.live && extras.limits} />
+            <Suspense key={usageRange ?? "all"} fallback={<SectionLoader title={pexloraCopy.historyTitle} />}>
+              <PexloraUsageHistoryCard product={product} admin={admin} userId={id} range={usageRange} />
+            </Suspense>
             <PexloraLimitsForm user={user} defaults={defaults} readOnly={!allowed.live || !extras.limits} />
             <PexloraPlanCard user={user} perks={perks} purchases={purchases} />
           </Stack>

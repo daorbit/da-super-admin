@@ -19,18 +19,17 @@ import type { ProductView } from "@/server/products/products.service";
 
 export type QlUserFilters = { q?: string; audience?: string; role?: string; page: number };
 
-type QuantalogUsersSectionProps = { product: ProductView; admin: CurrentAdmin; filters: QlUserFilters; paged: boolean; selectedId?: string };
+type QuantalogUsersSectionProps = { product: ProductView; admin: CurrentAdmin; filters: QlUserFilters; paged: boolean };
 
 const AUDIENCES = { internal: "Internal", external: "External" };
 const ROLES = { user: "Users", admin: "Admins" };
 
-export async function QuantalogUsersSection({ product, admin, filters, paged, selectedId }: QuantalogUsersSectionProps) {
+export async function QuantalogUsersSection({ product, admin, filters, paged }: QuantalogUsersSectionProps) {
   const page = paged ? filters.page : 1;
   const result = await loadQlUsers(admin, { q: filters.q, audience: filters.audience, role: filters.role, page });
   const allowed = userActionsAllowed(admin, product);
   const emailing = canEmailUsers(admin, product);
   const keep = { q: filters.q, audience: filters.audience, role: filters.role };
-  const pageParam = page > 1 ? String(page) : undefined;
 
   return (
     <Stack gap="sm">
@@ -68,10 +67,9 @@ export async function QuantalogUsersSection({ product, admin, filters, paged, se
           <QuantalogUsersTable
             productKey={product.key}
             users={result.data.users}
-            selectedId={selectedId}
             allowed={allowed}
             linksFor={(user) => ({
-              view: hrefWith(routes.users, { ...keep, page: pageParam, user: user.id, from: product.key }),
+              view: routes.user(product.key, user.id),
               billing: `${routes.user(product.key, user.id)}#billing`,
               email: emailing ? hrefWith(routes.quantalog.email, { to: user.email }) : undefined,
             })}

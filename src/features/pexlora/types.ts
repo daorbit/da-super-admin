@@ -14,6 +14,7 @@ export type PxUser = {
   hasPassword: boolean;
   joined: string;
   usage: PxCounts;
+  totals?: PxCounts;
   limits: PxCounts;
   custom: { files: number | null; ai: number | null };
   plan: { tier: string; id: string; expiresAt: string | null } | null;
@@ -21,7 +22,9 @@ export type PxUser = {
   status: "active" | "suspended";
 };
 
-export type PxUserPage = { users: PxUser[]; total: number; page: number; pageCount: number };
+export type PxUsageHistory = { from: string | null; to: string; totals: PxCounts; days: (PxCounts & { day: string })[] };
+
+export type PxUserPage ={ users: PxUser[]; total: number; page: number; pageCount: number };
 
 export type PxPurchaseStatus = "created" | "paid" | "failed" | "refunded";
 

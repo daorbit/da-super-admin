@@ -51,7 +51,7 @@ export function UserRowActions({ productKey, user, allowed, links, deleteDescrip
     <>
       <Group gap={6} justify="flex-end" wrap="nowrap">
         {allowed.impersonate && <ImpersonateButton productKey={productKey} user={user} disabled={off} />}
-        <LinkIcon href={links.view} label="Quick view" icon={Eye} scroll={false} />
+        <LinkIcon href={links.view} label="View profile" icon={Eye} />
         <LinkIcon href={links.billing} label="Billing and payments" icon={CreditCard} />
         {links.email && <LinkIcon href={links.email} label="Send an email" icon={Mail} />}
         {allowed.roles && user.audience && (

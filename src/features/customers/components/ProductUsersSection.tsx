@@ -23,15 +23,14 @@ type ProductUsersSectionProps = {
   query?: string;
   cursor?: string;
   paged: boolean;
-  selectedId?: string;
 };
 
-export async function ProductUsersSection({ product, admin, query, cursor, paged, selectedId }: ProductUsersSectionProps) {
+export async function ProductUsersSection({ product, admin, query, cursor, paged }: ProductUsersSectionProps) {
   const result = await fetchUsers(product, admin, { q: query, cursor, limit: paged ? 25 : 8 });
   if (result.ok) after(() => syncAccounts(product.key, result.data.items).catch((error) => console.error("account sync failed", error)));
   const allowed = userActionsAllowed(admin, product);
   const emailing = canEmailUsers(admin, product);
-  const peekHref = (user: { id: string }) => hrefWith(routes.users, { q: query, cursor, user: user.id, from: product.key });
+  const profileHref = (user: { id: string }) => routes.user(product.key, user.id);
 
   return (
     <Stack gap="sm">
@@ -59,15 +58,14 @@ export async function ProductUsersSection({ product, admin, query, cursor, paged
         ) : result.data.items.length ? (
           <UsersTable
             users={result.data.items}
-            selectedId={selectedId}
-            hrefFor={peekHref}
+            hrefFor={profileHref}
             renderActions={(user) => (
               <UserRowActions
                 productKey={product.key}
                 user={{ id: user.id, email: user.email, role: user.role, status: user.status }}
                 allowed={allowed}
                 links={{
-                  view: peekHref(user),
+                  view: profileHref(user),
                   billing: `${routes.user(product.key, user.id)}#billing`,
                   email: emailing ? hrefWith(routes.quantalog.email, { to: user.email }) : undefined,
                 }}

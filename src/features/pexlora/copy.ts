@@ -9,6 +9,10 @@ export const pexloraCopy = {
   usageTitle: "Usage today",
   usageDescription: "Counts reset every day at midnight UTC.",
   usageReset: (email: string) => `${email} gets their full daily allowance back straight away.`,
+  historyTitle: "Overall usage",
+  historyDescription: "Files and Orbit AI requests used over time. Resetting today's usage doesn't change this.",
+  historyEmpty: "No usage in this period.",
+  historyDaysShown: (shown: number, total: number) => `Showing the ${shown} most recent of ${total} active days.`,
   limitsTitle: "Daily limits",
   limitsDescription: (free: PxCounts, pro: PxCounts) =>
     `Leave a field empty to use the default: ${free.files} files and ${free.ai} Orbit AI requests a day, or ${pro.files} and ${pro.ai} while Pro is active. Custom limits override Pro.`,

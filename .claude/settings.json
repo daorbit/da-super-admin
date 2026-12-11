@@ -1,0 +1,8 @@
+{
+  "permissions": {
+    "allow": [
+      "PowerShell(npx eslint src/components/layout/ScopeSwitcher.tsx src/components/feedback/OutOfScopeNotice.tsx src/server/products/scope.ts)",
+      "PowerShell(git -C D:\\\\personal-code\\\\pexlora status --short --branch)"
+    ]
+  }
+}

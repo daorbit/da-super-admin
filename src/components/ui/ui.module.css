@@ -7,10 +7,6 @@
   background: var(--app-subtle);
 }
 
-.selectableRow[data-selected] {
-  background: var(--mantine-primary-color-light);
-}
-
 .roleChip {
   text-transform: none;
   font-weight: 500;

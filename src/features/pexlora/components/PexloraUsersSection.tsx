@@ -12,18 +12,16 @@ import { userActionsAllowed } from "@/features/customers/server/action-access";
 import { PexloraUsersTable } from "@/features/pexlora/components/PexloraUsersTable";
 import { pexloraExtrasAllowed } from "@/features/pexlora/server/access";
 import { loadPxUsers } from "@/features/pexlora/server/queries";
-import { hrefWith } from "@/lib/search-params";
 import type { CurrentAdmin } from "@/server/auth/current-admin";
 import type { ProductView } from "@/server/products/products.service";
 
-type PexloraUsersSectionProps = { product: ProductView; admin: CurrentAdmin; query?: string; page: number; paged: boolean; selectedId?: string };
+type PexloraUsersSectionProps = { product: ProductView; admin: CurrentAdmin; query?: string; page: number; paged: boolean };
 
-export async function PexloraUsersSection({ product, admin, query, page, paged, selectedId }: PexloraUsersSectionProps) {
+export async function PexloraUsersSection({ product, admin, query, page, paged }: PexloraUsersSectionProps) {
   const current = paged ? page : 1;
   const result = await loadPxUsers(admin, { q: query, page: current });
   const allowed = userActionsAllowed(admin, product);
   const extras = pexloraExtrasAllowed(admin, product);
-  const pageParam = current > 1 ? String(current) : undefined;
 
   return (
     <Stack gap="sm">
@@ -55,11 +53,10 @@ export async function PexloraUsersSection({ product, admin, query, page, paged, 
           <PexloraUsersTable
             productKey={product.key}
             users={result.data.users}
-            selectedId={selectedId}
             allowed={allowed}
             extras={extras}
             linksFor={(user) => ({
-              view: hrefWith(routes.users, { q: query, page: pageParam, user: user.id, from: product.key }),
+              view: routes.user(product.key, user.id),
               billing: `${routes.user(product.key, user.id)}#billing`,
             })}
           />

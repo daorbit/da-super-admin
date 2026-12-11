@@ -1,7 +1,6 @@
 import "server-only";
 import type { PlatformPermission } from "@da-orbit/platform-connector";
 import type { ProductCapability } from "@/config/products";
-import { ALL_PRODUCTS } from "@/config/scope";
 import type { CurrentAdmin } from "@/server/auth/current-admin";
 import { cachedProducts } from "@/server/products/cached";
 import type { ProductView } from "@/server/products/products.service";
@@ -17,9 +16,8 @@ export async function productsFor(admin: CurrentAdmin, capability: ProductCapabi
 
 export async function currentScope(admin: CurrentAdmin): Promise<ProductView | null> {
   const key = await readScopeCookie();
-  if (key === ALL_PRODUCTS) return null;
-  const products = await cachedProducts();
-  return products.find((product) => product.key === key && can(admin.access, "products:read", product.key)) ?? null;
+  const readable = (await cachedProducts()).filter((product) => can(admin.access, "products:read", product.key));
+  return readable.find((product) => product.key === key) ?? readable[0] ?? null;
 }
 
 export function withinScope<T extends { key: string }>(products: T[], scope: { key: string } | null): T[] {
