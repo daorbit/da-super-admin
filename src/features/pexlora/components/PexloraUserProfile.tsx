@@ -10,6 +10,7 @@ import { userActionsAllowed } from "@/features/customers/server/action-access";
 import { loadUserDetail } from "@/features/customers/server/user-detail";
 import { DangerZoneCard } from "@/features/customers/components/DangerZoneCard";
 import { pexloraCopy } from "@/features/pexlora/copy";
+import { PexloraFilesCard } from "@/features/pexlora/components/PexloraFilesCard";
 import { PexloraLimitsForm } from "@/features/pexlora/components/PexloraLimitsForm";
 import { PexloraPlanCard } from "@/features/pexlora/components/PexloraPlanCard";
 import { PexloraRoleForm } from "@/features/pexlora/components/PexloraRoleForm";
@@ -47,8 +48,11 @@ export async function PexloraUserProfile({ product, admin, id, productNames, usa
         <GridCol span={{ base: 12, lg: 8 }}>
           <Stack gap="lg">
             <PexloraUsageCard user={user} canReset={allowed.live && extras.limits} />
-            <Suspense key={usageRange ?? "all"} fallback={<SectionLoader title={pexloraCopy.historyTitle} />}>
+            <Suspense key={`usage-${usageRange ?? "all"}`} fallback={<SectionLoader title={pexloraCopy.historyTitle} />}>
               <PexloraUsageHistoryCard product={product} admin={admin} userId={id} range={usageRange} />
+            </Suspense>
+            <Suspense key={`files-${usageRange ?? "all"}`} fallback={<SectionLoader title={pexloraCopy.filesTitle} />}>
+              <PexloraFilesCard product={product} admin={admin} userId={id} range={usageRange} />
             </Suspense>
             <PexloraLimitsForm user={user} defaults={defaults} readOnly={!allowed.live || !extras.limits} />
             <PexloraPlanCard user={user} perks={perks} purchases={purchases} />

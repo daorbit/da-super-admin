@@ -24,6 +24,22 @@ export type PxUser = {
 
 export type PxUsageHistory = { from: string | null; to: string; totals: PxCounts; days: (PxCounts & { day: string })[] };
 
+type PxFileTotals = { runs: number; files: number; inputBytes: number; outputBytes: number };
+
+type PxFormatChange = { from: string; to: string };
+
+export type PxFileEvent = PxFormatChange & { id: string; tool: string; files: number; inputBytes: number; outputBytes: number; at: string };
+
+export type PxFileActivity = {
+  from: string | null;
+  to: string;
+  retentionDays: number;
+  totals: PxFileTotals;
+  tools: (PxFileTotals & { tool: string })[];
+  conversions: (PxFileTotals & PxFormatChange)[];
+  recent: PxFileEvent[];
+};
+
 export type PxUserPage ={ users: PxUser[]; total: number; page: number; pageCount: number };
 
 export type PxPurchaseStatus = "created" | "paid" | "failed" | "refunded";

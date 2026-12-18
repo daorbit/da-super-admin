@@ -13,6 +13,10 @@ export const pexloraCopy = {
   historyDescription: "Files and Orbit AI requests used over time. Resetting today's usage doesn't change this.",
   historyEmpty: "No usage in this period.",
   historyDaysShown: (shown: number, total: number) => `Showing the ${shown} most recent of ${total} active days.`,
+  filesTitle: "File activity",
+  filesDescription: "File types, tools and sizes while signed in, kept for 90 days. File names and contents are never collected, so there's no preview.",
+  filesEmpty: "No file activity recorded in this period. Recording started on 18 December 2026.",
+  filesShown: (shown: number, total: number) => `Showing the ${shown} most recent of ${total} runs.`,
   limitsTitle: "Daily limits",
   limitsDescription: (free: PxCounts, pro: PxCounts) =>
     `Leave a field empty to use the default: ${free.files} files and ${free.ai} Orbit AI requests a day, or ${pro.files} and ${pro.ai} while Pro is active. Custom limits override Pro.`,

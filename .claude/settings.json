@@ -2,7 +2,9 @@
   "permissions": {
     "allow": [
       "PowerShell(npx eslint src/components/layout/ScopeSwitcher.tsx src/components/feedback/OutOfScopeNotice.tsx src/server/products/scope.ts)",
-      "PowerShell(git -C D:\\\\personal-code\\\\pexlora status --short --branch)"
+      "PowerShell(git -C D:\\\\personal-code\\\\pexlora status --short --branch)",
+      "Bash(cat src/config/company.ts; git log -2 --format='%h %ad %s' -- src/config/company.ts src/lib/seo/structured-data.ts; grep -rn \"showSocialLinks\" src; grep -n \"ignoreBuildErrors\\\\|typescript\" next.config.ts; which mongod mongosh docker; ls \"/c/Program Files/MongoDB\" 2>/dev/null; ls -a | grep env; timeout 110 npx eslint src/hooks src/services src/lib/activity src/lib/auth src/config src/models src/app/api src/content)",
+      "Read(//c/Program Files/**)"
     ]
   }
 }
